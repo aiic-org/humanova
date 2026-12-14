@@ -1,0 +1,7 @@
+haystack-ai
+fastapi
+uvicorn
+pydantic
+pytest
+python-multipart
+pillow

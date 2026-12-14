@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    }
+  },
+  "agentPreferences": {
+    "autoExecuteTerminalCommands": false,
+    "enforceOpenSourceLicensing": true,
+    "targetLicense": "Apache-2.0",
+    "pythonEnvironment": ".venv"
+  }
+}

@@ -1,0 +1,82 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Lang (en-TT) >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4566 >>
+stream
+q
+1 1 1 rg
+0 0 595.28 841.89 re f
+Q
+BT /F2 9 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 790.00 Tm (HUMANOVA / DRAFT CONCEPT BRIEF) Tj ET
+BT /F2 20 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 761.00 Tm (Social Protection and Assistive-Device) Tj ET
+BT /F2 20 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 736.00 Tm (Navigation Co-Pilot) Tj ET
+BT /F1 12 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 713.00 Tm (Trinidad and Tobago) Tj ET
+BT /F1 10 Tf 0.35 0.39 0.43 rg 1 0 0 1 48.00 693.00 Tm (AIIC Hackathon 2026-2027 | Track 01: Inclusion) Tj ET
+0.76 0.83 0.85 RG 0.7 w 48 675.00 m 547 675.00 l S
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 658.00 Tm (Purpose) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 639.00 Tm (Help people and caseworkers navigate T&T social assistance information and TATT) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 625.00 Tm (assistive-device pathways through understandable guidance and source-backed document) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 611.00 Tm (support. The project is independent and claims no government or TATT affiliation or) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 597.00 Tm (endorsement.) Tj ET
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 569.00 Tm (Planned workflow) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 550.00 Tm (Accept a question or consented document input; identify candidate fields; validate) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 536.00 Tm (uncertainty; retrieve reviewed sources; apply approved navigation rules; and prepare a) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 522.00 Tm (cited draft for user and caseworker review. Guidance must not be presented as an official) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 508.00 Tm (eligibility or approval decision.) Tj ET
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 480.00 Tm (Current scaffold) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 461.00 Tm (The repository contains module placeholders for rules, retrieval, OCR validation,) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 447.00 Tm (caseworker support, an interface, and synthetic data. It also includes planning documents) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 433.00 Tm (and dependency import smoke tests. Application behavior, official rules, source ingestion,) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 419.00 Tm (OCR extraction, and external connections are not implemented.) Tj ET
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 391.00 Tm (Responsible AI and inclusion) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 372.00 Tm (Use synthetic examples during development. Before handling applicant data, define consent,) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 358.00 Tm (minimum necessary fields, access controls, retention, correction, and review. Show) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 344.00 Tm (evidence, source dates, uncertainty, and a human referral path. Evaluate potential) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 330.00 Tm (exclusion with affected communities.) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 311.00 Tm (The planned interface targets WCAG 2.2 Level AA, including keyboard and screen-reader) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 297.00 Tm (testing. This scaffold and draft PDF make no accessibility-conformance claim.) Tj ET
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 269.00 Tm (Next implementation steps) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 250.00 Tm (Review authoritative sources and permissions; define validated rules and field schemas;) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 236.00 Tm (implement rule and OCR validation tests; then build an accessible review workflow. Evaluate) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 222.00 Tm (citation support, stale sources, missing inputs, extraction errors, and correction paths) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 208.00 Tm (before a pilot.) Tj ET
+BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 180.00 Tm (Design documents) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 161.00 Tm (See docs/technical-note.md and docs/responsible-ai.md for the proposed architecture and) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 147.00 Tm (safeguards, and README.md for setup and licensing.) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.47 rg 1 0 0 1 48.00 36.00 Tm (DRAFT - design scaffold; no operational service or official policy advice.) Tj ET
+BT /F1 8 Tf 0.40 0.44 0.47 rg 1 0 0 1 540.00 36.00 Tm (1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Humanova - Draft Solution Brief) /Subject (AIIC Hackathon 2026-2027 Track 01: Inclusion design scaffold) /Creator (Humanova project documentation) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000078 00000 n 
+0000000135 00000 n 
+0000000277 00000 n 
+0000000374 00000 n 
+0000000476 00000 n 
+0000005093 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+5269
+%%EOF
