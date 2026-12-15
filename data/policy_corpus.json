@@ -1,0 +1,102 @@
+[
+  {
+    "id": "msdfs-adult-disability-assistance",
+    "title": "Disability Assistance Grant (Adults): eligibility and application",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Adult grant eligibility; application and Local Board review",
+    "url": "https://www.social.gov.tt/disability-assistance-grant-adults/",
+    "content": "The adult Disability Assistance Grant covers citizens and legal residents aged 18 or older who have lived in Trinidad and Tobago for the 3 years before applying. Absences during those years must total no more than 6 months; the Ministry's 2023 guide provides an exception for medical treatment. Annual income must be at or below TT$12,000. A Government Medical Officer must certify permanent disability preventing a livelihood, and the Local Public Assistance Board assesses and decides applications. The 2023 guide publishes TT$2,000 monthly. An older Ministry brochure describes processing of social assistance grants as taking up to 90 days.",
+    "supporting_urls": [
+      "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6",
+      "https://www.social.gov.tt/wp-content/uploads/2020/10/Social-Assistance-Grants.pdf#page=1"
+    ],
+    "checked_at": "2026-12-15",
+    "source_notes": "Project-authored factual summary, not a verbatim Ministry quotation or an official eligibility decision. The webpage supplies the main criteria; the 2023 guide supplies the medical-treatment exception and TT$2,000 amount. The 90-day statement is historical service guidance, not a current guarantee or statutory deadline. Published source presence was checked on the stated date; benefit availability and final approval require official confirmation."
+  },
+  {
+    "id": "msdfs-adult-form-discrepancy",
+    "title": "Adult Disability Assistance Grant: 40+ form and 20-year residency discrepancy",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Adult form Qualifications, PDF page 2; comparison with adult grant webpage",
+    "url": "https://www.social.gov.tt/wp-content/uploads/2025/10/Disability-Assistance-Grant-Application-Form-AdultsV2-1.pdf",
+    "content": "The Ministry's forms page links an adult Disability Assistance Grant form whose Qualifications section states age 40 or older and 20 years of ordinary residency, with a stated allowance for up to 5 years abroad. These published form criteria conflict with the Ministry's adult grant webpage and 2023 guide, which specify age 18 or older and 3 years of residency with a 6-month absence limit. Applicants aged 18-39 or resident for 3-19 years can encounter this discrepancy and should seek caseworker clarification.",
+    "supporting_urls": [
+      "https://www.social.gov.tt/forms/",
+      "https://www.social.gov.tt/disability-assistance-grant-adults/",
+      "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6"
+    ],
+    "checked_at": "2026-12-15",
+    "source_notes": "The requested Adults-v2.pdf name varies from the currently linked official filename AdultsV2-1.pdf. The conflict is verified from the published sources; the Ministry has not been verified as formally declaring the form erroneous. The prototype raises a review alert rather than resolving the legal status of either source."
+  },
+  {
+    "id": "msdfs-minor-disability-assistance",
+    "title": "Disability Assistance Grant (Minors): eligibility and TT$1,500 rate",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Children's eligibility, medical certification, income and application",
+    "url": "https://www.social.gov.tt/disability-assistance-grant-minors/",
+    "content": "The minor Disability Assistance Grant pays a fixed TT$1,500 each month for a child under 18 with a severe or complete disability that is permanent. Certification may be by a paediatrician, a public-health doctor authorized by the Chief Medical Officer, or an eligible registered private paediatric specialist. The child must be a citizen or legal resident living permanently in Trinidad and Tobago. The applying parent or legal guardian must be at least 18 and a citizen or resident. A similar monthly benefit exceeding TT$1,500 paid for the child prevents eligibility. Submit the application and certified medical report to a Local Board Office.",
+    "supporting_urls": [],
+    "checked_at": "2026-12-15",
+    "source_notes": "Project-authored factual summary. Guardian eligibility, permanent residence and the amount of any similar benefit need verification; grant-name strings alone cannot establish those facts. The requested prototype profile does not capture every published requirement."
+  },
+  {
+    "id": "msdfs-public-assistance",
+    "title": "Public Assistance Grant: household means test and monthly rates",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Qualifying circumstances; monthly Public Assistance payments",
+    "url": "https://www.social.gov.tt/public-assistance-grant/",
+    "content": "Public Assistance supports people whose household income is assessed as inadequate. Listed circumstances include an adult aged 18 or over certified by a Government Medical Officer as unable to earn because of disability, a single parent unable to earn while caring for a disabled child, and a parent, guardian or custodian applying for a disabled child. Published monthly household payments are TT$1,300 for 1 person, TT$1,550 for 2 persons, TT$1,750 for 3 persons, and TT$1,900 for 4 or more persons. Household means testing and official review are required.",
+    "supporting_urls": [
+      "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=7",
+      "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=17"
+    ],
+    "checked_at": "2026-12-15",
+    "source_notes": "Project-authored factual summary focused on disability and caregiver routes, not an exhaustive list of Public Assistance categories. A self-reported inadequate-income flag does not substitute for the Ministry's means test."
+  },
+  {
+    "id": "tatt-assistive-mobile-device",
+    "title": "TATT Persons with Disabilities Initiative: TT$900 subsidy and application routes",
+    "agency": "Telecommunications Authority of Trinidad and Tobago (TATT)",
+    "section": "Eligibility options; documents; remote application; four-year reapplication",
+    "url": "https://tatt.org.tt/universal-service/persons-with-disabilities-initiative/",
+    "content": "TATT's assistive mobile-device initiative offers residents of Trinidad and Tobago a subsidy up to TT$900; applicants pay any remaining device cost. Option 1 covers any disability where the applicant receives an MSDFS Disability Assistance Grant, without a separate disability medical report. Option 2 covers visual or hearing impairment with receipt of an NIB Invalidity Grant, Public Assistance Grant, Food Support Card, or Senior Citizens' Pension; medical evidence is required. The 2025 implementation plan permits reapplication 4 years after initial subsidy redemption. Applications can be submitted remotely by email to PWDs@tatt.org.tt or WhatsApp: Trinidad 688-8363 / 688-8136; Tobago 722-1274 / 722-1502. Remote submission does not require an in-person appointment; TATT verifies receipt of a qualifying grant and approves applications.",
+    "supporting_urls": [
+      "https://tatt.org.tt/wp-content/uploads/2025/10/Universal-Service-Initiative-for-PwDs-Implementation-Plan-Jan-2025.pdf"
+    ],
+    "checked_at": "2026-12-15",
+    "source_notes": "Project-authored factual summary; the official webpage was readable through its search index while direct opening failed. The official 2025 plan confirms disability-grant Option 1, the four-year period, and remote processing. A prototype finding that someone meets DAGA or DAGM criteria is not proof that they already receive that grant: new cross-qualification is a preliminary referral pending grant receipt and TATT verification. Physical device collection can still involve an authorized retailer."
+  },
+  {
+    "id": "national-policy-social-protection",
+    "title": "National Policy (2019): social protection",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Printed pages 10 and 41 (PDF pages 20 and 51)",
+    "url": "https://www.social.gov.tt/wp-content/uploads/2020/10/National-Policy-of-Persons-with-Disabailities-April-25-2019-1.pdf#page=20",
+    "content": "The policy describes income support for disability-related costs and records the 2019 adult grant increase to TT$2,000 and introduction of TT$1,500 for children. It proposes reviewing programme adequacy, grant criteria and amounts, and improving access to support.",
+    "supporting_urls": [],
+    "checked_at": "2026-12-15",
+    "source_notes": "Concise project-authored summary of a 2019 policy document. These policy directions and historical amounts do not themselves establish a new statutory entitlement or guarantee current payment."
+  },
+  {
+    "id": "national-policy-accessibility-communication",
+    "title": "National Policy (2019): accessibility and communication",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Printed pages 16-19 and 37 (PDF pages 26-29 and 47)",
+    "url": "https://www.social.gov.tt/wp-content/uploads/2020/10/National-Policy-of-Persons-with-Disabailities-April-25-2019-1.pdf#page=26",
+    "content": "The policy addresses accessible buildings, housing, transport and information. It promotes accessible formats, universal design, communication choice and multiple ways to contact public institutions, including sign language and alternative communication.",
+    "supporting_urls": [],
+    "checked_at": "2026-12-15",
+    "source_notes": "Concise project-authored summary. The requested pages 16-18 cover physical accessibility and transport; information and communication starts on printed page 19. Page 37 concerns expression and access to information."
+  },
+  {
+    "id": "national-policy-technical-aids",
+    "title": "National Policy (2019): technical aids",
+    "agency": "Ministry of Social Development and Family Services (MSDFS)",
+    "section": "Printed page 20 (PDF page 30)",
+    "url": "https://www.social.gov.tt/wp-content/uploads/2020/10/National-Policy-of-Persons-with-Disabailities-April-25-2019-1.pdf#page=30",
+    "content": "The policy proposes subsidised access to assistive, adaptive and medical equipment, instruction in device use, learning aids and software, and tax measures supporting communication, education and independent living.",
+    "supporting_urls": [],
+    "checked_at": "2026-12-15",
+    "source_notes": "Concise project-authored summary. The requested technical-aids reference to printed page 19 is corrected to printed page 20, which is PDF page 30 after the front matter. This is a policy direction, not a benefit award."
+  }
+]

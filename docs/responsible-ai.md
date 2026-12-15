@@ -1,44 +1,53 @@
 # Responsible AI
 
-**Status: starter policy for a design scaffold.** These are implementation and evaluation requirements to resolve before any use with applicants. The repository does not yet enforce them through an application.
+**Status: Phase 2 prototype safeguards and remaining requirements.** The rule engine and local citation retriever are implemented. Applicant-facing interfaces, OCR, caseworker review and data-management controls still need implementation and evaluation.
 
-## Purpose and human oversight
+## Purpose and accountable decisions
 
-Support access to information and assistive-device navigation in Trinidad and Tobago. Do not automate approvals, rejections, benefit calculations, or other official decisions. The project is independent and claims no government or TATT affiliation or endorsement.
+Support access to social-assistance information and assistive-device navigation in Trinidad and Tobago. This independent project claims no government or TATT affiliation or endorsement.
 
-Make the distinction between official source material, project guidance, and AI-generated content clear. Users and caseworkers should be able to inspect citations, correct extracted fields, and refer questions to a qualified human reviewer. Never interpret missing information or an extraction failure as proof of ineligibility.
+The deterministic engine's `ELIGIBLE`, `CONDITIONALLY_ELIGIBLE` and `INELIGIBLE` labels describe modeled pre-assessment outcomes. They do not award or refuse benefits, replace a Local Board decision, or prove an applicant's legal entitlement. Display the reasons, missing requirements and review triggers whenever results are presented.
 
-## Evidence, freshness, and uncertainty
+A newly identified DAGA/DAGM route can produce a preliminary TATT referral without a duplicate medical report. TATT must still establish actual receipt of a qualifying disability grant and approve the subsidy. Unknown facts must remain visible for review.
 
-- Use reviewed sources with recorded provenance, permissions, retrieval dates, and applicable effective dates.
-- Review sources for changes before presenting consequential guidance.
-- Explain gaps, conflicts, and uncertainty; avoid unsupported answers when evidence is insufficient.
-- Keep rule interpretations reviewable and versioned. Have domain reviewers validate any proposed eligibility logic.
-- Treat documents and retrieved text as untrusted input, including instructions embedded in them.
+## Evidence, conflict and uncertainty
+
+The policy corpus contains eight project-authored factual summaries with official URLs, supporting sources, source notes and checks dated 2026-12-15. Retrieval preserves those summaries verbatim; it does not present them as verbatim government quotations. Underlying publications retain their own rights.
+
+The adult webpage and linked application form publish conflicting age/residency criteria. The engine raises that conflict for caseworker review; no verified official declaration establishes that the form is erroneous. The 90-day processing figure is historical Ministry service guidance, not a promised deadline.
+
+Review sources for changes before consequential use. Keep programme interpretations versioned and distinguish current guidance, historical information, prototype assumptions and official decisions. A retrieval score is a relevance ranking, not evidence that an answer or eligibility result is correct.
+
+The shared profile does not establish programme-specific medical certification, inability to earn, guardian eligibility, permanent residence, another child's similar-benefit amount, an official Means Test or actual grant receipt. These limits must be resolved through suitable evidence and human review before an award or referral is acted on.
+
+## Local processing and optional models
+
+The engine makes no file, network or model calls. Citation retrieval disables Haystack/Hugging Face telemetry and defaults to cache-only CPU embeddings, falling back to lexical search without a model download. Explicit `offline=False` permits a public model download; no proprietary key or paid inference service is configured.
+
+An optional local-model callable can add a labeled draft explanation. The original corpus summaries and source links remain included, and failures fall back to the extractive response. Such a draft can still contain unsupported statements; inspect it against the source block. The caller must keep that optional hook local and review any model's license and data handling.
+
+Treat retrieved text, uploaded documents and model output as untrusted data. They must not authorize actions or override application instructions.
 
 ## Privacy and synthetic data
 
-Use artificial examples while building and demonstrating the scaffold. `data/synthetic_generator.py` is a placeholder and does not yet generate data. Future synthetic examples should be clearly labeled and must not be copied from real applicant records.
+Use fictional examples during development. `data/synthetic_generator.py` remains a placeholder; current tests use synthetic profile fixtures. Do not copy applicant records into demonstrations or tests.
 
-Before collecting personal information, define the minimum necessary fields, informed consent, access roles, retention and deletion rules, and an incident response process. Assess any external model or connector for its handling of that information. Do not expose applicant records, identification documents, medical information, or credentials through source control, logs, telemetry, or demonstrations.
+Before handling real information, define the minimum fields, consent, access roles, secure handling, retention/deletion rules, correction mechanisms and incident response. Do not expose identification documents, medical information, applicant records or credentials in source control, logs, telemetry, model caches or demonstrations.
 
-Dependency smoke tests disable Haystack telemetry. This does not establish a privacy guarantee for a future application; review every integration separately.
+The in-memory document store holds the policy corpus; this does not prove that a future document-upload pipeline is transient or that an optional model retains no data. OCR retention controls and applicant-data workflows remain to be built and evaluated.
 
 ## Inclusion and accessibility
 
-The planned interface targets WCAG 2.2 Level AA. Use clear language, semantic structure, accessible form labels and errors, keyboard operation, visible focus, text alternatives, and layouts that accommodate resizing and reflow. Include manual screen-reader and keyboard testing alongside automated checks.
+The planned interface targets WCAG 2.2 AA. Implement clear language, semantic structure, labeled controls, accessible errors, keyboard operation, visible focus, text alternatives, and layouts that support resizing and reflow. Add manual keyboard and screen-reader testing alongside automated checks.
 
-Invite people with disabilities and relevant community representatives to evaluate future workflows. Assess whether missing documents, limited connectivity, disability-related communication needs, or language differences create avoidable barriers. Provide a human assistance path and a way to correct information. No accessibility conformance has been established for this scaffold or its draft PDF.
+Include people with disabilities and relevant community representatives in evaluation. Check whether limited connectivity, missing documents, language differences, communication needs or uncertain data create avoidable barriers. Provide human assistance and a correction path.
 
-## Evaluation and release questions
+No accessibility conformance has been established for the prototype or its Phase 1 draft PDF.
 
-- Do draft answers cite evidence that actually supports their claims?
-- Do stale sources, missing inputs, and conflicting rules lead to clarification or human referral?
-- Are OCR errors visible and correctable before extracted fields influence guidance?
-- Do rule tests cover reviewed examples and boundary cases without encoding unsupported assumptions?
-- Can users complete the intended tasks with a keyboard and assistive technologies?
-- Have privacy controls, connector permissions, retention, and correction workflows been reviewed?
+## Evaluation before applicant use
 
-Record findings and unresolved issues before expanding a pilot. The current environment smoke tests establish dependency importability only; they do not establish effectiveness, safety, fairness, legal compliance, or accessibility.
+Review the rule personas and boundaries with qualified domain reviewers, including source conflicts and missing evidence. Test whether citations support the guidance, stale sources are identified, unsupported answers are withheld, and review triggers reach an accountable person.
 
-See [technical-note.md](technical-note.md) for the proposed architecture and [README.md](../README.md) for project licensing and attribution.
+Complete OCR-error correction, privacy controls, connector permissions, access restrictions and caseworker sign-off before expanding to real cases. Passing unit tests does not establish effectiveness, fairness, legal compliance or accessibility.
+
+See [technical-note.md](technical-note.md) for contracts and limitations, and [README.md](../README.md) for setup, examples and attribution.
