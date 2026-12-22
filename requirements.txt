@@ -7,10 +7,16 @@ sentence-transformers==3.4.1
 transformers==4.48.3
 torch==2.2.2
 numpy>=1.26,<2
+# CPU OCR with bundled standard PaddleOCR ONNX models.
+rapidocr-onnxruntime==1.4.4
 
-fastapi
+# The RAM-only upload route uses Starlette multipart parser internals.
+# Re-run the no-spooling tests before upgrading this stack.
+fastapi==0.168.0
+starlette==1.10.0
+python-multipart==0.0.34
 uvicorn
 pydantic
 pytest
-python-multipart
+httpx2
 pillow

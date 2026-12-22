@@ -1,6 +1,6 @@
 # Responsible AI
 
-**Status: Phase 2 prototype safeguards and remaining requirements.** The rule engine and local citation retriever are implemented. Applicant-facing interfaces, OCR, caseworker review and data-management controls still need implementation and evaluation.
+**Phase 4 prototype.** People can use their own information for eligibility and document checks. They choose whether to submit a summary for human review. The project uses synthetic examples for development, tests and public demonstrations.
 
 ## Purpose and accountable decisions
 
@@ -30,24 +30,45 @@ Treat retrieved text, uploaded documents and model output as untrusted data. The
 
 ## Privacy and synthetic data
 
-Use fictional examples during development. `data/synthetic_generator.py` remains a placeholder; current tests use synthetic profile fixtures. Do not copy applicant records into demonstrations or tests.
+Keep personal records out of the repository, fixtures, screenshots, recordings, tests and demonstrations. Use the [ten fictional profiles and four watermarked documents](../data/README.md) for those purposes. The generator uses no applicant records. Live answers and uploads never enter the generator, test data or policy index.
 
-Before handling real information, define the minimum fields, consent, access roles, secure handling, retention/deletion rules, correction mechanisms and incident response. Do not expose identification documents, medical information, applicant records or credentials in source control, logs, telemetry, model caches or demonstrations.
+The eligibility form asks about age, residence, disability, household circumstances, income and existing benefits. It does not need an applicant's name, identification number or contact details. The server evaluates the form in memory and retrieves citations using fixed programme queries. It keeps no profile after the request. The browser keeps answers available for editing until the user starts again, reloads or leaves the page.
 
-The in-memory document store holds the policy corpus; this does not prove that a future document-upload pipeline is transient or that an optional model retains no data. OCR retention controls and applicant-data workflows remain to be built and evaluated.
+Protect data while it travels to the server and while it is processed. Use localhost for single-device use and HTTPS for network access. Keep request bodies, cookies, authorization headers and sensitive fields out of logs, telemetry, crash reports and model caches. Check the hosting environment for request buffering or automatic recordings before deployment.
+
+Camera previews stay in the browser. Selecting **Check document** sends the photo and optional name to the Humanova server. It runs OCR locally in memory, clears its mutable buffers and returns fixed labels, measurements, name agreement and guidance. It does not save documents, log recognized text or send photos to an external OCR service. The browser clears the upload and name fields after the request. The app cannot guarantee erasure of every copy in Python, native libraries or operating-system memory.
+
+Text recognition can miss a word or mistake a label for a completed field. Blur scores can also be affected by background texture. The name check can match tokens in different places on a page. An officer must verify identity, dates, signatures, stamps and completeness. A failed photo check should lead to clearer instructions or human help. It never changes eligibility.
+
+The service worker caches only public interface files. Pressing the microphone starts recognition directly. A second press or Escape stops it. Browser permission controls still apply. An inline note explains that the [browser’s speech service](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may process audio remotely. Check the filled answer, or type it to avoid sending speech. Avoid reading sensitive results aloud in shared spaces.
+
+## Human review and accountability
+
+Only **Send Pre-Assessment for Human Review** creates a case. The form identifies who can see it. The server receives the answers again to recompute the assessment. It assigns a random reference and keeps the results, review triggers, policy citations, chosen district and visit accommodations in memory. The latest document check contributes only selected flags and fixed labels if the person chooses to include it.
+
+Submitted cases omit the applicant's name, original form, disability category field, photos, filenames and recognized text. The results can still reveal health or financial circumstances. A combination of district, visit arrangements and results could identify someone in a small community. Treat the summary and notes as sensitive.
+
+- **Local review** uses a browser session cookie. A person with that browser session can see the submissions and record decisions under either role. This supports in-person review with someone the applicant trusts. Use **Clear this session** in the queue to remove the session's cases and decisions from the server and reset the examples. Close other open tabs on shared devices. Resetting the form or losing the cookie does not erase a submitted summary.
+- **Staff review** uses a separate queue that starts empty. Each enabled role has a key. Reviewers must sign in to list or open cases and record decisions, and the server checks the role on each decision. Anyone holding a valid key can see all submissions and act in that role. Signing out clears the portal view and key from the page. Summaries and decisions remain in server memory until restart.
+
+Priority controls queue ordering only. A policy conflict or failed document check raises priority. A reviewer should resolve the conflict or help the applicant correct the document. A high priority is never evidence against the applicant. A referral sends nothing to an agency and cannot award or refuse a benefit.
+
+Each action records a role and requires a rationale. An override records the programme and changed outcome separately from the original calculation. The server appends a frozen audit entry for every change and returns independent copies to clients. The log exists only in the running process. It cannot serve as a durable audit trail.
+
+Keep names, contact details and identifiers out of the officer rationale and visit arrangements. Validation rejects obvious contact information and long numbers but cannot detect every identifier. Before wider deployment, establish individual staff accounts, case assignment and role-specific authority, evidence review, appeals, protected audit retention, deletion and correction procedures, and incident response. See [review setup](../README.md#human-review).
 
 ## Inclusion and accessibility
 
-The planned interface targets WCAG 2.2 AA. Implement clear language, semantic structure, labeled controls, accessible errors, keyboard operation, visible focus, text alternatives, and layouts that support resizing and reflow. Add manual keyboard and screen-reader testing alongside automated checks.
+The interface targets WCAG 2.2 AA. It offers Easy Read wording, text resizing, high contrast, visible keyboard focus, labeled inputs, linked errors and spoken feedback. Automated checks cover both flows. Manual screen-reader testing and live speech checks with local accents are still needed.
 
 Include people with disabilities and relevant community representatives in evaluation. Check whether limited connectivity, missing documents, language differences, communication needs or uncertain data create avoidable barriers. Provide human assistance and a correction path.
 
 No accessibility conformance has been established for the prototype or its Phase 1 draft PDF.
 
-## Evaluation before applicant use
+## Evaluation before wider deployment
 
 Review the rule personas and boundaries with qualified domain reviewers, including source conflicts and missing evidence. Test whether citations support the guidance, stale sources are identified, unsupported answers are withheld, and review triggers reach an accountable person.
 
-Complete OCR-error correction, privacy controls, connector permissions, access restrictions and caseworker sign-off before expanding to real cases. Passing unit tests does not establish effectiveness, fairness, legal compliance or accessibility.
+Evaluate OCR-error correction, privacy controls, connector permissions, access restrictions and accountable sign-off before expanding the service. Passing unit tests does not establish effectiveness, fairness, legal compliance or accessibility.
 
 See [technical-note.md](technical-note.md) for contracts and limitations, and [README.md](../README.md) for setup, examples and attribution.

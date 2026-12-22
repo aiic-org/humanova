@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en-TT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Caseworker review | Humanova</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/caseworker.css">
+  <script type="module" src="/static/caseworker.js"></script>
+</head>
+<body class="portal">
+  <a class="skip" href="#main">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 14l3 3 5-6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M12 22H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v2m-6-8v6h6M7 12h3m-3 4h2"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="m20 20 3 3"/></symbol>
+    <symbol id="access" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><path d="m6.5 9 5.5 1 5.5-1M12 10v3l-2.5 5m2.5-5 2.5 5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="warning" viewBox="0 0 24 24"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 3v.1"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+    <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="done-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/#eligibility"><img src="/static/icon.svg" width="44" height="44" alt="">Humanova</a>
+      <nav aria-label="Main">
+        <a href="/#eligibility"><svg aria-hidden="true"><use href="#clipboard"/></svg>Eligibility check</a>
+        <a href="/#documents"><svg aria-hidden="true"><use href="#file"/></svg>Document check</a>
+        <a href="/caseworker" aria-current="page"><svg aria-hidden="true"><use href="#user"/></svg>Caseworker Review Portal</a>
+      </nav>
+      <div class="access-menu">
+        <button id="access-toggle" aria-controls="access-panel" aria-expanded="false">
+          <svg aria-hidden="true"><use href="#access"/></svg>Accessibility<svg class="chevron" aria-hidden="true"><use href="#down"/></svg>
+        </button>
+        <section id="access-panel" aria-label="Accessibility options" hidden>
+          <fieldset><legend>Text size</legend>
+            <div class="sizes">
+              <button data-size="100" aria-pressed="true">100%</button>
+              <button data-size="150" aria-pressed="false">150%</button>
+              <button data-size="200" aria-pressed="false">200%</button>
+            </div>
+          </fieldset>
+          <button class="toggle" id="contrast-toggle" aria-pressed="false">High contrast</button>
+          <button class="secondary" id="access-close">Done</button>
+        </section>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="announcement" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></div>
+    <noscript>Turn on JavaScript to review cases.</noscript>
+    <div id="load-error" role="alert" class="error"></div>
+    <form id="sign-in" class="card" method="post" autocomplete="off" aria-labelledby="sign-in-title" hidden>
+      <h1 id="sign-in-title">Reviewer sign-in</h1>
+      <p>Use the key your administrator provided. Your key determines which role you use to review cases.</p>
+      <div class="field">
+        <label for="reviewer-key">Reviewer key</label>
+        <input type="password" id="reviewer-key" required autocomplete="off" aria-describedby="key-hint key-error">
+        <p class="hint" id="key-hint">You’ll need your key again after leaving or reloading this page.</p>
+        <p id="key-error" role="alert" class="error"></p>
+      </div>
+      <button class="primary" id="sign-in-button">Sign in</button>
+    </form>
+    <div id="reviewer" class="heading-row" hidden>
+      <p>Signed in as <strong id="reviewer-role"></strong></p>
+      <button type="button" id="sign-out" class="secondary">Sign out</button>
+    </div>
+    <div id="queue" hidden>
+      <div class="portal-intro">
+        <div>
+          <h1 tabindex="-1" id="queue-title">Caseworker review</h1>
+          <p id="queue-intro"></p>
+        </div>
+        <div class="heading-row">
+          <button type="button" class="secondary" id="refresh"><svg aria-hidden="true"><use href="#refresh-icon"/></svg>Refresh</button>
+          <button type="button" class="secondary" id="clear-session" aria-describedby="queue-intro" hidden>Clear this session</button>
+        </div>
+      </div>
+      <dl class="metrics" aria-label="All cases">
+        <div><dt><svg aria-hidden="true"><use href="#clipboard"/></svg>Total queued</dt><dd id="total">–</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#warning"/></svg>High priority</dt><dd><span id="high">–</span> <span id="conflicts"></span></dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#clock-icon"/></svg>Pending human sign-off</dt><dd id="pending">–</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#done-icon"/></svg>Resolved</dt><dd id="resolved">–</dd></div>
+      </dl>
+      <section class="card queue-card" aria-labelledby="queue-heading">
+        <div class="heading-row"><h2 id="queue-heading">Review queue</h2><p id="count"></p></div>
+        <form id="filters" autocomplete="off">
+          <div><label for="status-filter">Status</label>
+            <select id="status-filter"><option value="">All statuses</option></select>
+          </div>
+          <div><label for="district-filter">District</label>
+            <select id="district-filter"><option value="">All districts</option></select>
+          </div>
+          <label class="choice" for="conflict-only"><input type="checkbox" id="conflict-only">Contradiction alerts only</label>
+          <button type="reset" class="clear">Clear filters</button>
+        </form>
+        <table role="table">
+          <caption>Highest priority first, then newest cases</caption>
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">Case reference</th>
+            <th scope="col" role="columnheader">District</th>
+            <th scope="col" role="columnheader">Priority</th>
+            <th scope="col" role="columnheader">Status</th>
+            <th scope="col" role="columnheader">Alerts</th>
+          </tr></thead>
+          <tbody id="queue-rows" role="rowgroup"></tbody>
+        </table>
+        <p id="empty" hidden>No cases match. Try clearing the filters.</p>
+      </section>
+    </div>
+    <div id="detail" hidden>
+      <a class="back-link" href="#queue" id="return"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back to queue</a>
+      <div class="portal-intro">
+        <div>
+          <h1 id="case-title" tabindex="-1" aria-describedby="case-status"></h1>
+          <p id="case-caption"></p>
+        </div>
+        <div id="case-badges"></div>
+      </div>
+      <section class="notice" id="conflict" hidden>
+        <h2><svg aria-hidden="true"><use href="#warning"/></svg>MSDFS form conflict · 18+ vs 40+</h2>
+        <p>The website lists age 18+ and 3 years of residence. The form lists 40+ and 20 years.
+          Confirm which criteria apply with a Local Board officer before referral.</p>
+      </section>
+      <div class="review-layout">
+        <div>
+          <section class="card" aria-labelledby="evidence-heading">
+            <h2 id="evidence-heading">What needs review</h2>
+            <div id="triggers"></div>
+            <h3>Document pre-checks</h3>
+            <div id="checks"></div>
+            <h3>Requested accommodations</h3>
+            <div id="accommodations"></div>
+          </section>
+          <section class="card" aria-labelledby="outcomes-heading">
+            <h2 id="outcomes-heading">Rule outcomes</h2>
+            <p>Expand a programme to compare its original assessment with any officer override.</p>
+            <div id="outcomes"></div>
+          </section>
+          <section class="card" aria-labelledby="sources-heading">
+            <h2 id="sources-heading">Policy citations</h2>
+            <p>These are project summaries. Open the official sources to confirm the guidance.</p>
+            <div id="sources"></div>
+          </section>
+        </div>
+        <div>
+          <section class="card" aria-labelledby="form-title">
+            <h2 id="form-title">Human review &amp; override</h2>
+            <p>Record your recommendation. A referral cannot award a benefit.</p>
+            <form id="decision" autocomplete="off">
+              <div class="field" id="role-choice">
+                <label for="role">Your role</label>
+                <select id="role" required>
+                  <option value="">Choose</option><option value="caseworker">Caseworker</option>
+                  <option value="ngo_advocate">NGO advocate</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="action">Action</label>
+                <select id="action" required>
+                  <option value="">Choose</option>
+                  <option value="APPROVE_FOR_REFERRAL">Approve for referral</option>
+                  <option value="REQUEST_MORE_INFO">Request more information</option>
+                  <option value="DEFER">Defer</option>
+                  <option value="OVERRIDE_RULE_OUTCOME">Override rule outcome</option>
+                </select>
+              </div>
+              <fieldset id="override" hidden disabled>
+                <legend>Officer override</legend>
+                <div class="field">
+                  <label for="programme">Programme</label>
+                  <select id="programme" required><option value="">Choose</option></select>
+                </div>
+                <div class="field">
+                  <label for="outcome">Officer outcome</label>
+                  <select id="outcome" required><option value="">Choose</option></select>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="note">Officer rationale (required)</label>
+                <p class="hint" id="note-hint">Give your reason in at least 5 characters. <span id="privacy-hint">Omit names, contact details and personal identifiers from both notes.</span></p>
+                <textarea id="note" required minlength="5" maxlength="1000" rows="4" aria-describedby="note-hint decision-error"></textarea>
+              </div>
+              <div class="field">
+                <label for="arrangements">Visit arrangements (optional)</label>
+                <textarea id="arrangements" maxlength="500" rows="2" aria-describedby="privacy-hint decision-error"></textarea>
+              </div>
+              <p id="decision-error" class="error" role="alert"></p>
+              <button id="record" class="primary" aria-describedby="decision-error">Record decision</button>
+            </form>
+            <h3 id="decision-success" tabindex="-1" hidden></h3>
+          </section>
+          <section class="card" aria-labelledby="audit-title">
+            <h2 id="audit-title">Audit log</h2>
+            <p>Newest first. This history clears when the server restarts.</p>
+            <ol id="timeline"></ol>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">A Local Board or TATT makes the official decision.</footer>
+</body>
+</html>

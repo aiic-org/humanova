@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en-TT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>Eligibility check | Humanova</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" focusable="false">
+    <symbol id="clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 14l3 3 5-6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M12 22H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v2m-6-8v6h6M7 12h3m-3 4h2"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="m20 20 3 3"/></symbol>
+    <symbol id="access" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><path d="m6.5 9 5.5 1 5.5-1M12 10v3l-2.5 5m2.5-5 2.5 5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5ZM15 9c2 1.5 2 4.5 0 6m3-9c4.5 3 4.5 9 0 12"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 1 0 14 0m-7 7v4m-3 0h6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c-2 2-6 3-9 4 0 10 3 13 9 16 6-3 9-6 9-16-3-1-7-2-9-4ZM8 12l3 3 5-6"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="child" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="m3 8 6 4v3l-3 6m15-13-6 4v3l3 6m-9-7h6"/></symbol>
+    <symbol id="house" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9m-17-2v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M12 17.5 9 14a2 2 0 0 1 3-2.6 2 2 0 0 1 3 2.6Z"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 13.5h2"/></symbol>
+    <symbol id="warning" viewBox="0 0 24 24"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 3v.1"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#eligibility"><img src="/static/icon.svg" width="44" height="44" alt="">Humanova</a>
+      <nav aria-label="Main">
+        <a href="#eligibility" aria-current="page"><svg aria-hidden="true"><use href="#clipboard"/></svg>Eligibility check</a>
+        <a href="#documents"><svg aria-hidden="true"><use href="#file"/></svg>Document check</a>
+        <a href="/caseworker"><svg aria-hidden="true"><use href="#user"/></svg>Caseworker Review Portal</a>
+      </nav>
+      <div class="access-menu">
+        <button id="access-toggle" aria-controls="access-panel" aria-expanded="false">
+          <svg aria-hidden="true"><use href="#access"/></svg>Accessibility<svg class="chevron" aria-hidden="true"><use href="#down"/></svg>
+        </button>
+        <section id="access-panel" aria-label="Accessibility options" hidden>
+          <fieldset><legend>Text size</legend>
+            <div class="sizes">
+              <button data-size="100" aria-pressed="true">100%</button>
+              <button data-size="150" aria-pressed="false">150%</button>
+              <button data-size="200" aria-pressed="false">200%</button>
+            </div>
+          </fieldset>
+          <button class="toggle" id="contrast-toggle" aria-pressed="false">High contrast</button>
+          <button class="toggle" id="easy-toggle" aria-pressed="false">Easy Read</button>
+          <p class="hint" id="voice-support"></p>
+          <button class="secondary" id="access-close">Done</button>
+        </section>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div class="wrap">
+        <div class="country"><svg aria-hidden="true" viewBox="0 0 50 30"><path fill="#dc172b" d="M0 0h50v30H0z"/><path fill="white" d="M0 0h13l37 30H37Z"/><path fill="#171923" d="M2.9 0h7.2l37 30h-7.2Z"/></svg>Trinidad &amp; Tobago</div>
+        <h1 id="title" tabindex="-1">Check your eligibility</h1>
+        <p id="intro">In five steps, Humanova helps you find grants and support for assistive devices.</p>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript in your browser to use the two checks.</noscript>
+    <div class="wrap">
+      <p id="offline" class="notice" role="status" hidden>You’re offline. You can fill in the form now. Reconnect to run a check. Closing or reloading this page clears your answers.</p>
+      <div class="layout">
+        <div class="work-area">
+          <section id="eligibility" class="card" aria-labelledby="step-title">
+            <form id="eligibility-form" method="post" autocomplete="off" novalidate>
+              <div class="step-line">
+                <span id="step-count">Step 1 of 5</span>
+                <div class="track" aria-hidden="true"><span class="reached"></span><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="heading-row">
+                <h2 id="step-title" tabindex="-1" aria-describedby="step-count">About you</h2>
+                <button type="button" class="listen" id="listen-step"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Listen</span></button>
+              </div>
+              <p id="step-guide" data-easy="Choose Continue to go on. Choose Back to change an answer. On a keyboard, press Tab to move between questions and buttons. Each result has its own heading.">Choose Continue to go forward or Back to change an answer. On a keyboard, use Tab to move between controls. At the end, each programme heading includes your result.</p>
+              <div id="steps"></div>
+              <p role="alert" class="error" id="eligibility-error"></p>
+              <div class="actions">
+                <button type="button" id="back" class="secondary" hidden><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back</button>
+                <button class="primary" id="next" aria-describedby="eligibility-error"><span>Continue</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+              </div>
+            </form>
+            <div id="results" hidden>
+              <div class="heading-row">
+                <h2 id="result-title" tabindex="-1" aria-describedby="result-summary">Your results</h2>
+                <button class="listen" id="read-results"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Read results aloud</span></button>
+              </div>
+              <div id="decisions"></div>
+              <section id="human-review" class="match" aria-labelledby="review-title">
+                <h3 id="review-title" data-easy="Ask a person to check">Request a human review</h3>
+                <form id="review-form" method="post" autocomplete="off">
+                  <p id="review-hint"></p>
+                  <p id="review-details">The server uses your answers to prepare the summary. It keeps your results and visit choices in memory. Your photo and name stay out of the summary. No application goes to a government agency.</p>
+                  <div class="field">
+                    <label for="review-district">District for an office visit (optional)</label>
+                    <select id="review-district" name="district">
+                      <option>Not specified</option>
+                      <option>Arima</option><option>Chaguanas</option><option>Couva</option>
+                      <option>Diego Martin</option><option>Mayaro</option><option>Penal</option>
+                      <option>Point Fortin</option><option>Port of Spain</option><option>Princes Town</option>
+                      <option>San Fernando</option><option>Sangre Grande</option><option>Scarborough</option>
+                      <option>Siparia</option><option>Tunapuna</option><option>Other</option>
+                    </select>
+                  </div>
+                  <details>
+                    <summary data-easy="Help at your visit (optional)">Office visit accommodations (optional)</summary>
+                    <fieldset class="field">
+                      <legend>What would help you during your visit?</legend>
+                      <p class="hint" id="visit-hint">Choose all that apply.</p>
+                      <div class="choices grants" id="visit-options"></div>
+                    </fieldset>
+                  </details>
+                  <div class="field" id="review-document" hidden>
+                    <label class="choice" for="include-check">
+                      <input type="checkbox" id="include-check" aria-describedby="check-hint">
+                      Include my latest document check
+                    </label>
+                    <p class="hint" id="check-hint"></p>
+                  </div>
+                  <div class="actions">
+                    <button id="send-review" class="primary" aria-describedby="review-hint review-details review-status">Send Pre-Assessment for Human Review</button>
+                  </div>
+                </form>
+                <div id="review-status" role="status" aria-live="polite" aria-atomic="true"></div>
+                <a id="open-case" hidden>Open this case in the review portal</a>
+              </section>
+              <div class="actions">
+                <button id="edit" class="secondary">Edit answers</button>
+                <button id="reset" class="primary">Start again</button>
+              </div>
+            </div>
+          </section>
+          <section id="documents" class="card" aria-labelledby="document-title" hidden>
+            <div class="heading-row">
+              <h2 id="document-title" tabindex="-1">Document details</h2>
+              <button class="listen" id="listen-doc"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Listen</span></button>
+            </div>
+            <form id="document-form" method="post" enctype="multipart/form-data" autocomplete="off" novalidate>
+              <div class="field">
+                <label for="document-type">Document type</label>
+                <select id="document-type" name="document_type" aria-required="true" aria-describedby="type-error">
+                  <option value="">Choose</option>
+                  <option value="medical_certificate">Medical certificate</option>
+                  <option value="birth_certificate">Birth certificate</option>
+                  <option value="national_id">National ID</option>
+                  <option value="bank_passbook">Bank passbook</option>
+                </select>
+                <p class="error" id="type-error"></p>
+              </div>
+              <div class="field">
+                <label>
+                  <span data-easy="Your document photo">Photo of the document</span>
+                  <input type="file" name="file" id="file-input" accept="image/jpeg,image/png,image/webp" aria-required="true" aria-describedby="file-hint document-error file-error">
+                </label>
+                <p class="hint" id="file-hint">Choose a JPG, PNG or WebP image up to 16 megapixels and 10 MiB. Each side must be at least 500 pixels.</p>
+                <p class="error" id="file-error"></p>
+                <div id="photo-confirmation" hidden>
+                  <h3 id="photo-ready" tabindex="-1" aria-describedby="photo-next">Photo ready. Camera off.</h3>
+                  <p id="photo-next">Choose Check document to send it or use the camera again to retake it.</p>
+                </div>
+                <button type="button" class="secondary" id="open-camera" aria-haspopup="dialog" aria-describedby="camera-hint" hidden>Use guided camera</button>
+                <p class="hint" id="camera-hint">The guided camera gives directions and takes a photo when the page is steady.</p>
+              </div>
+              <div class="field">
+                <label for="name-input" data-easy="Name on the document (optional)">Applicant’s name (optional)</label>
+                <p class="hint" id="name-hint">Enter the name as printed on the document to check whether we can read it in the photo.</p>
+                <input id="name-input" type="text" name="expected_applicant_name" maxlength="160" aria-describedby="name-hint name-error" spellcheck="false" autocomplete="off">
+                <p class="error" id="name-error"></p>
+              </div>
+              <p role="alert" class="error" id="document-error"></p>
+              <div class="actions"><button class="primary" id="check-document">Check document<svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+            </form>
+            <div id="document-result" hidden>
+              <div id="document-feedback"></div>
+              <div class="actions"><button class="primary" id="another">Check another document</button></div>
+            </div>
+          </section>
+          <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <aside aria-label="Guidance">
+          <section id="programmes" class="side-card">
+            <h2 data-easy="Help we check for">Programmes we check</h2>
+            <details>
+              <summary><span class="badge adult"><svg aria-hidden="true"><use href="#user"/></svg></span>Adult Disability Assistance<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>Monthly support for adults with a permanent disability that prevents them from earning a living.</p>
+            </details>
+            <details>
+              <summary><span class="badge minor"><svg aria-hidden="true"><use href="#child"/></svg></span>Minor Disability Assistance<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>A parent or guardian can apply for a child under 18 who has a severe or complete permanent disability.</p>
+            </details>
+            <details>
+              <summary><span class="badge public"><svg aria-hidden="true"><use href="#house"/></svg></span>Public Assistance Grant<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>Help with living costs for households in need, including some people with disabilities and caregivers. A caseworker checks household finances.</p>
+            </details>
+            <details>
+              <summary><span class="badge device"><svg aria-hidden="true"><use href="#phone"/></svg></span>TATT Device Subsidy<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>Up to TT$900 towards an approved mobile device. We check both routes automatically. TATT must confirm you receive a qualifying grant.</p>
+            </details>
+          </section>
+          <section id="tips" class="side-card" hidden>
+            <h2>Tips for a clear photo</h2>
+            <ul>
+              <li>Put a light-coloured page on a plain, dark surface in good light.</li>
+              <li>Feel for the edges of the paper to find its centre.</li>
+              <li>Hold the camera flat above the centre. Start at arm’s length and keep your fingers off the lens.</li>
+            </ul>
+            <p>The check looks for printed words. An officer still needs to verify signatures and the document itself.</p>
+          </section>
+          <section class="privacy">
+            <svg aria-hidden="true"><use href="#shield"/></svg>
+            <div>
+              <h2 data-easy="Your information">Your privacy matters</h2>
+              <p id="privacy-text">The server checks your answers without saving the form. You choose whether to share a summary for review.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer><div class="wrap">Humanova is an independent guide. The relevant agency makes the final decision.</div></footer>
+  <dialog id="camera-dialog" aria-labelledby="camera-title" aria-describedby="camera-setup">
+    <h2 id="camera-title" tabindex="-1" autofocus>Guided camera</h2>
+    <div id="camera-setup">
+      <p>Place the document on a plain, dark surface in good light. Feel for the centre. Hold the phone flat above it at arm’s length, with the top of the phone pointing away from you.</p>
+      <p id="camera-note">Allow camera access to get directions. Hold still for automatic capture or choose <strong>Take photo now</strong>. The photo stays on your device until you select <strong>Check document</strong>.</p>
+    </div>
+    <video id="camera-view" muted playsinline aria-hidden="true" hidden></video>
+    <div id="camera-direction" role="status" aria-live="polite" aria-atomic="true"></div>
+    <label class="choice" id="camera-speech-option">
+      <input type="checkbox" id="camera-speech" aria-describedby="camera-speech-hint" checked>
+      Speak directions aloud
+    </label>
+    <p class="hint" id="camera-speech-hint">Turn this off to hear directions through your screen reader alone.</p>
+    <div class="actions">
+      <button type="button" class="secondary" id="cancel-camera">Cancel</button>
+      <button type="button" class="primary" id="start-camera">Start camera</button>
+      <button type="button" class="primary" id="take-photo" hidden>Take photo now</button>
+    </div>
+  </dialog>
+</body>
+</html>

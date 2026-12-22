@@ -1,0 +1,14 @@
+{
+  "name": "Humanova • Trinidad and Tobago",
+  "short_name": "Humanova",
+  "description": "Explore social grants and assistive device support in Trinidad and Tobago.",
+  "lang": "en-TT",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/static/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ]
+}
