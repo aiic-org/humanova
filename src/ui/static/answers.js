@@ -10,6 +10,10 @@ export const numericFields = {
   years_since_last_tatt_device: {},
 };
 
+export function isNumericField(name) {
+  return Object.prototype.hasOwnProperty.call(numericFields, name);
+}
+
 export function numericAnswer(name, text) {
   const {decimal, min = 0, max} = numericFields[name];
   const raw = text.trim();
@@ -41,7 +45,7 @@ export function saveDraft(form, step) {
   for (const input of form.elements) {
     const {name, value} = input;
     if (name === "existing_grants" && input.checked) answers.existing_grants.push(value);
-    else if (name === "disability_type" || Object.hasOwn(numericFields, name)
+    else if (name === "disability_type" || isNumericField(name)
       || (input.type === "radio" && input.checked)) answers[name] = value;
   }
   try {
@@ -70,7 +74,7 @@ export function restoreDraft(form, stepCount) {
     else if (input.name === "disability_type" && value && Array.from(input.options).some(o => o.value === value)) {
       input.value = value;
       input.dispatchEvent(new Event("change"));
-    } else if (Object.hasOwn(numericFields, input.name) && typeof value === "string") input.value = value;
+    } else if (isNumericField(input.name) && typeof value === "string") input.value = value;
   }
   return Number.isInteger(draft.step) && draft.step >= 0 && draft.step < stepCount ? draft.step : 0;
 }

@@ -8,7 +8,7 @@ import { documentWords, easyDecision, easySummary, explain, grants, programmes, 
 import { add as node, showApplication, showSource } from "./programme-details.js";
 import { alreadyReceiving, planSteps, showPlan } from "./action-plan.js";
 import { setupCamera } from "./camera.js";
-import { clearDraft, numericAnswer, numericFields, restoreDraft, saveDraft } from "./answers.js";
+import { clearDraft, isNumericField, numericAnswer, numericFields, restoreDraft, saveDraft } from "./answers.js";
 import { forgetReview, outcome, rememberReview, reviewReference } from "./applicant-review.js";
 import { setupReviewPage, updateText } from "./review-page.js";
 
@@ -182,19 +182,26 @@ function collectAnswers() {
     if (!input.disabled) profile[name] = numericAnswer(name, input.value).value;
   }
   for (const group of all("fieldset[id]", form)) {
-    const name = group.querySelector("input").name;
+    const name = group.querySelector('input[type="radio"]').name;
     if (name !== "previous_device") profile[name] = answers.get(name) === "true";
   }
   return profile;
 }
 
-function errorNode(input) {
-  const descriptions = input.getAttribute("aria-describedby").split(" ");
-  return byId(descriptions.findLast(id => id.endsWith("-error")));
+// Register the form's own controls once. Other scripts can add inputs or
+// change aria-describedby while the applicant is answering questions.
+const fieldErrors = new Map();
+for (const group of all("#steps .field, #document-form .field")) {
+  const error = group.querySelector(".error");
+  for (const input of all("input:not([type=hidden]),select", group)) fieldErrors.set(input, error);
+}
+
+function enabledFields(container) {
+  return all("input:enabled,select:enabled", container).filter(input => fieldErrors.has(input));
 }
 
 function showError(input, message) {
-  errorNode(input).textContent = message;
+  fieldErrors.get(input).textContent = message;
   const inputs = input.type === "radio" ? field(input.name) : [input];
   for (const item of inputs) {
     if (message) item.setAttribute("aria-invalid", "true");
@@ -203,7 +210,7 @@ function showError(input, message) {
 }
 
 function validationMessage(input) {
-  if (Object.hasOwn(numericFields, input.name)) return numericAnswer(input.name, input.value).error || "";
+  if (isNumericField(input.name)) return numericAnswer(input.name, input.value).error || "";
   if (input.type === "radio" && !field(input.name).value) return "Choose Yes or No.";
   if (input.type === "select-one" && !input.value) return "Choose an option.";
   if (input.type === "file" && !input.files.length) return "Choose a photo.";
@@ -213,14 +220,14 @@ function validationMessage(input) {
 
 function validate(container) {
   let first;
-  for (const input of all("input:enabled,select:enabled", container)) {
+  for (const input of enabledFields(container)) {
     const message = validationMessage(input);
     showError(input, message);
     if (message && !first) first = input;
   }
   // Enter can submit from the invalid field itself. Refocusing it won't
   // announce the updated description to a screen reader.
-  if (first && first === document.activeElement) announce(errorNode(first).textContent, true);
+  if (first && first === document.activeElement) announce(fieldErrors.get(first).textContent, true);
   else first?.focus();
   return !first;
 }
@@ -266,13 +273,14 @@ function resumeIntake() {
   const step = restoreDraft(form, pages.length);
   updateBranches();
   // A stale or incomplete draft must never skip a required question.
-  const incomplete = pages.slice(0, step).findIndex(page =>
-    all("input:enabled,select:enabled", page).some(validationMessage));
+  const incomplete = pages.slice(0, step).findIndex(page => enabledFields(page).some(validationMessage));
   showStep(incomplete === -1 ? step : incomplete, false);
 }
 
 function clearErrors(container) {
-  for (const input of all("[aria-invalid]", container)) showError(input, "");
+  for (const input of all("[aria-invalid]", container)) {
+    if (fieldErrors.has(input)) showError(input, "");
+  }
   for (const message of all(".error", container)) message.textContent = "";
 }
 
@@ -292,6 +300,7 @@ for (const control of all("select, input[type=file]")) {
 
 for (const container of [form, docForm]) {
   container.addEventListener("input", event => {
+    if (!fieldErrors.has(event.target)) return;
     if (event.isTrusted && audio?.button === voiceButton) stopAudio();
     if (container === form && audio?.button !== voiceButton) voiceFeedback.textContent = "";
     if (byId("status").classList.contains("visually-hidden")) announce("");
@@ -831,7 +840,7 @@ function fillSpokenAnswer(name, text) {
     input = control[0];
     answer = grants.filter(([value]) => values.includes(value)).map(([, label]) => label).join(" and ") || "none";
     feedback = values.length ? "Check the benefits selected before continuing." : "No benefits selected.";
-  } else if (Object.hasOwn(numericFields, name)) {
+  } else if (isNumericField(name)) {
     const value = spokenNumber(text, name);
     if (value === null) return {error: "I couldn’t match the number. Say the number again."};
     const {error} = numericAnswer(name, String(value));

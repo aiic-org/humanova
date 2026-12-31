@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Only public, unparameterized shell URLs are eligible for offline storage.
 const PREFIX = "humanova-shell-";
-const VERSION = PREFIX + "v27";
+const VERSION = PREFIX + "v28";
 const SHELL = new Set([
   "/",
   "/static/index.html",
