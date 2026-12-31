@@ -10,7 +10,7 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/static/manifest.json">
   <link rel="stylesheet" href="/static/styles.css">
-  <script type="module" src="/static/app.js"></script>
+  <link rel="modulepreload" href="/static/app.js">
 </head>
 <body>
   <a href="#main" class="skip">Skip to main content</a>
@@ -162,7 +162,6 @@
         <p id="intro">Humanova checks if you could get a grant or help paying for a phone. There are five steps.</p>
       </div>
     </div>
-    <noscript>Turn on JavaScript in your browser to use the two checks.</noscript>
     <div class="wrap">
       <p id="offline" class="notice" role="status" hidden>You’re offline. You can fill in the form now. Reconnect to run a check.</p>
       <div class="layout">
@@ -197,7 +196,12 @@
               </div>
               <p id="update-feedback" role="status"></p>
             </div>
-            <form id="eligibility-form" method="post" autocomplete="off" novalidate>
+            <div id="startup">
+              <noscript>Turn on JavaScript in your browser to use the two checks. Then reload this page.</noscript>
+              <p role="status" id="startup-status"></p>
+              <button type="button" id="retry-startup" class="secondary" hidden>Reload this page</button>
+            </div>
+            <form id="eligibility-form" method="post" autocomplete="off" novalidate hidden>
               <div class="step-line">
                 <span id="step-count">Step 1 of 5</span>
                 <div class="track" aria-hidden="true"><span class="reached"></span><span></span><span></span><span></span><span></span></div>
@@ -423,5 +427,23 @@
       <button type="button" class="primary" id="take-photo" hidden>Take photo now</button>
     </div>
   </dialog>
+  <script type="module">
+    const startup = document.getElementById("startup");
+    const status = document.getElementById("startup-status");
+    const retry = document.getElementById("retry-startup");
+    retry.onclick = () => location.reload();
+    status.textContent = "Loading your questions…";
+    const slow = setTimeout(() => {
+      status.textContent = "The questions are taking a while to load. You can wait or try again.";
+      retry.hidden = false;
+    }, 10000);
+    import("/static/app.js").then(() => {
+      startup.remove();
+    }).catch(error => {
+      status.textContent = "We couldn’t load your questions. Check your connection and try again.";
+      retry.hidden = false;
+      console.error("Humanova could not start", error);
+    }).finally(() => clearTimeout(slow));
+  </script>
 </body>
 </html>
