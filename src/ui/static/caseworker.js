@@ -1,27 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 import {setupAccessibility} from "./accessibility.js";
+import {clearDraft} from "./answers.js";
+import {changedResults, forgetReview, reviewStatusCopy} from "./applicant-review.js";
+import {documentWords, explain, programmes, visitOptions} from "./easy-read.js";
+import {add, showSource} from "./programme-details.js";
+import {
+  documentName, filterCases, nextPending, queueCounts, reviewInstruction, reviewLabels, statuses,
+} from "./review-queue.js";
 
 setupAccessibility();
 const byId = id => document.getElementById(id);
 const say = message => { byId("announcement").textContent = message; };
-const statuses = {
-  PENDING_REVIEW: ["Pending review", "pending"],
-  NEEDS_INFO: ["Needs information", "needs"],
-  APPROVED_FOR_REFERRAL: ["Approved for referral", "approved"],
-  DEFERRED: ["Deferred", "deferred"],
-  OVERRIDDEN_BY_OFFICER: ["Officer override", "overridden"],
+const outcomes = {
+  ELIGIBLE: "May get this help", CONDITIONALLY_ELIGIBLE: "More details needed", INELIGIBLE: "No match for now",
 };
-const programmes = {DAGA: "Adult Disability Assistance", DAGM: "Minor Disability Assistance",
-  PAG: "Public Assistance Grant", TATT: "TATT device subsidy"};
-const outcomes = {ELIGIBLE: "Eligible", CONDITIONALLY_ELIGIBLE: "Conditionally eligible", INELIGIBLE: "Ineligible"};
 const actions = {CASE_CREATED: "Case created", REQUEST_MORE_INFO: "More information requested",
-  APPROVE_FOR_REFERRAL: "Approved for referral", DEFER: "Deferred", OVERRIDE_RULE_OUTCOME: "Rule overridden"};
-const roles = {applicant_intake: "Citizen intake", system: "System", caseworker: "Caseworker", ngo_advocate: "NGO advocate"};
+  APPROVE_FOR_REFERRAL: "Approved for referral", DEFER: "Put on hold", OVERRIDE_RULE_OUTCOME: "Result changed"};
+const decisionStatuses = {
+  APPROVE_FOR_REFERRAL: "APPROVED_FOR_REFERRAL", REQUEST_MORE_INFO: "NEEDS_INFO",
+  DEFER: "DEFERRED", OVERRIDE_RULE_OUTCOME: "OVERRIDDEN_BY_OFFICER",
+};
+const roles = {applicant_intake: "Applicant", system: "System", caseworker: "Caseworker", ngo_advocate: "NGO advocate"};
 const stamp = new Intl.DateTimeFormat("en-TT", {
   dateStyle: "medium", timeStyle: "medium", timeZone: "America/Port_of_Spain",
 });
 
-let packets = [];
+let summaries = [];
 let active = null;
 let navigation = 0;
 let mode = null;
@@ -30,20 +34,15 @@ let localTabs;
 let reviewerKey = "";
 let reviewerRole = "";
 class SignInRequired extends Error {}
-
-function add(parent, tag, text = "", className = "") {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
-  parent.append(el);
-  return el;
-}
+class StaleDecision extends Error {}
 
 function options(id, values) {
   for (const [value, label] of Object.entries(values)) byId(id).add(new Option(label, value));
 }
-options("status-filter", Object.fromEntries(Object.entries(statuses).map(([key, [label]]) => [key, label])));
-options("programme", programmes);
+for (const [code, {group, label}] of Object.entries(statuses)) {
+  if (code !== group) byId(group + "-options").append(new Option(label, code));
+}
+options("programme", Object.fromEntries(Object.entries(programmes).map(([code, {title}]) => [code, title])));
 options("outcome", outcomes);
 for (const select of document.querySelectorAll("select")) {
   const full = document.createElement("span");
@@ -67,10 +66,13 @@ async function api(path, method = "GET", decision) {
     response = await fetch("/api/" + path, init);
   } catch {
     throw new Error(decision
-      ? "Could not confirm the decision. Check your connection and reopen the case to check the audit log before retrying."
+      ? "We could not tell if the decision was saved. Check your connection. Open the case and check the case history before you try again."
       : "Could not reach Humanova. Check your connection.");
   }
   if (response.status === 401) throw new SignInRequired("Check your reviewer key and sign in again.");
+  if (decision && response.status === 409) {
+    throw new StaleDecision("This case changed. Your decision was not saved. Load the latest decision to review it. Your draft will stay here.");
+  }
   if (method === "DELETE" && response.status === 204) return;
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload) throw new Error(payload?.detail || "Could not load the review. Try again.");
@@ -82,7 +84,7 @@ function showPriority(parent, item) {
   add(parent, "span", level[0].toUpperCase() + level.slice(1), "pill " + level);
 }
 function showStatus(parent, item) {
-  const [label, kind] = statuses[item.review_status];
+  const {label, kind} = statuses[item.review_status];
   return add(parent, "span", label, "pill " + kind);
 }
 
@@ -93,61 +95,87 @@ function cell(row, label, text = "") {
   return item;
 }
 
+function filters() {
+  return {
+    reference: byId("reference-filter").value, district: byId("district-filter").value,
+    status: byId("status-filter").value, highOnly: byId("high-only").checked,
+  };
+}
+
+function reviewLink(id, item) {
+  const link = byId(id);
+  link.hidden = !item;
+  if (item) link.href = "#" + item.case_id;
+  else link.removeAttribute("href");
+}
+
+const views = document.querySelectorAll(".metrics button");
 function showQueue(announce = true) {
-  const district = byId("district-filter").value;
-  const status = byId("status-filter").value;
-  const conflictsOnly = byId("conflict-only").checked;
-  const visible = packets.filter(item => (!district || district === item.district)
-    && (!status || status === item.review_status) && (!conflictsOnly || item.has_policy_contradiction));
+  const criteria = filters();
+  const visible = filterCases(summaries, criteria);
+  for (const button of views) {
+    button.setAttribute("aria-pressed", String(button.dataset.status === criteria.status));
+  }
+  reviewLink("start-review", nextPending(visible));
   const rows = byId("queue-rows");
-  rows.replaceChildren();
+  const fragment = document.createDocumentFragment();
   for (const item of visible) {
-    const row = add(rows, "tr");
+    const row = add(fragment, "tr");
     row.setAttribute("role", "row");
     const heading = add(row, "th");
     heading.scope = "row";
     heading.setAttribute("role", "rowheader");
     const link = add(heading, "a", item.case_id, "case-link");
     link.href = "#" + item.case_id;
-    add(heading, "span", (item.is_synthetic ? "Example · " : "") + item.applicant_label, "case-label");
+    const caption = item.is_synthetic ? "Example · " + item.applicant_label
+      : stamp.format(new Date(item.created_at_utc)) + " (T&T)";
+    add(heading, "span", caption, "case-label");
     cell(row, "District", item.district);
     showPriority(cell(row, "Priority"), item);
     showStatus(cell(row, "Status"), item);
-    const alerts = cell(row, "Alerts");
-    if (item.has_policy_contradiction) add(alerts, "span", "18+ vs 40+", "flag");
-    if (item.ocr_checks.some(check => !check.is_acceptable)) add(alerts, "span", "Document", "flag");
-    if (!alerts.childElementCount) alerts.textContent = "None";
+    const checks = cell(row, "What to check");
+    const {alerts, rules} = reviewLabels(item);
+    for (const alert of alerts) add(checks, "span", alert, "flag");
+    if (rules.length) add(checks, "p", rules.join(" · "));
+    if (!checks.childElementCount) checks.textContent = "Standard review";
   }
+  rows.replaceChildren(fragment);
   byId("empty").hidden = visible.length > 0;
-  byId("empty").textContent = packets.length ? "No cases match. Try clearing the filters."
-    : "No cases have been submitted yet. Use Refresh to check again.";
+  byId("empty").textContent = summaries.length ? "No cases match. Try clearing the filters."
+    : "No one has sent a case yet. Use Refresh to check again.";
   rows.closest("table").hidden = !visible.length;
-  byId("count").textContent = visible.length + " of " + packets.length + " cases";
-  byId("queue-title").setAttribute("aria-describedby", visible.length ? "count" : "empty");
+  byId("count").textContent = visible.length + " of " + summaries.length + (summaries.length === 1 ? " case" : " cases");
+  for (const id of ["queue-title", "queue-heading"]) byId(id).setAttribute("aria-describedby", visible.length ? "count" : "empty");
   if (announce) say(visible.length ? "Showing " + byId("count").textContent : byId("empty").textContent);
 }
 
 function updateQueue(items, announce) {
-  packets = items;
+  summaries = items;
   const district = byId("district-filter");
   const selected = district.value;
   district.length = 1;
-  const districts = [...new Set(packets.map(item => item.district))].sort();
+  const districts = [...new Set(items.map(item => item.district))].sort();
   for (const name of districts) district.add(new Option(name, name));
   district.value = districts.includes(selected) ? selected : "";
   district.nextElementSibling.textContent = district.value;
-  const resolved = packets.filter(item =>
-    ["APPROVED_FOR_REFERRAL", "OVERRIDDEN_BY_OFFICER"].includes(item.review_status)).length;
-  const count = packets.filter(item => item.has_policy_contradiction).length;
-  byId("total").textContent = packets.length;
-  byId("high").textContent = packets.filter(item => item.priority_level === "HIGH").length;
-  byId("conflicts").textContent = count + (count === 1 ? " form conflict" : " form conflicts");
-  byId("pending").textContent = packets.length - resolved;
-  byId("resolved").textContent = resolved;
+  const counts = queueCounts(items);
+  for (const button of views) button.querySelector("strong").textContent = counts[button.dataset.status || "all"];
+  byId("high").textContent = counts.high;
   showQueue(announce);
 }
 
-byId("filters").onchange = () => showQueue();
+for (const button of views) {
+  button.onclick = () => {
+    const select = byId("status-filter");
+    select.value = button.dataset.status;
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+  };
+}
+byId("filters").onsubmit = event => event.preventDefault();
+byId("reference-filter").oninput = () => showQueue();
+byId("filters").onchange = event => {
+  if (event.target.id !== "reference-filter") showQueue();
+};
 byId("filters").onreset = () => {
   for (const el of byId("filters").querySelectorAll(".full-value")) el.textContent = "";
   // A browser-initiated reset restores controls after the reset event dispatch.
@@ -162,18 +190,23 @@ function list(parent, items, emptyMessage) {
 }
 
 function describeCheck(check) {
-  const text = [check.document_type.replaceAll("_", " "),
+  const text = [documentName(check.document_type),
     check.is_acceptable ? "passed the basic checks" : "needs review"];
   if (check.is_blurry) text.push("blurry photo");
   if (check.resolution_ok === false) text.push("photo too small");
-  if (check.name_matches_applicant === false) text.push("name mismatch");
-  if (check.missing_elements.length) text.push("missing " + check.missing_elements.join(", "));
-  const line = text.join(" · ");
-  return line[0].toUpperCase() + line.slice(1);
+  if (check.name_matches_applicant === false) text.push("the name did not match");
+  if (check.missing_elements.length) {
+    const missing = check.missing_elements.map(label => documentWords.get(label) ?? label);
+    text.push("missing or hard to read — " + missing.join(", "));
+  }
+  return text.join(" · ");
 }
 
 function clearCase() {
   active = null;
+  byId("local-handoff").hidden = byId("return-applicant").hidden = true;
+  byId("back-to-applicant").removeAttribute("href");
+  byId("return-applicant").removeAttribute("href");
   for (const id of ["case-title", "case-caption", "case-badges", "triggers", "checks",
                     "accommodations", "outcomes", "sources", "timeline"]) {
     byId(id).replaceChildren();
@@ -182,48 +215,59 @@ function clearCase() {
 
 function showCase(item) {
   clearCase();
-  active = item.case_id;
-  byId("case-title").textContent = active;
+  active = item;
+  // Keep the fallback list accurate even if the next queue fetch fails.
+  const row = summaries.find(summary => summary.case_id === item.case_id);
+  if (row) row.review_status = item.review_status;
+  byId("case-title").textContent = item.case_id;
   byId("case-caption").textContent = [
     item.is_synthetic && "Example", item.applicant_label, item.district, item.disability_type?.replaceAll("_", " "),
+    !item.is_synthetic && stamp.format(new Date(item.created_at_utc)) + " (T&T)",
   ].filter(Boolean).join(" · ");
-  byId("conflict").hidden = !item.has_policy_contradiction;
   showPriority(byId("case-badges"), item);
   showStatus(byId("case-badges"), item).id = "case-status";
-  list(byId("triggers"), item.review_triggers, "No automated flags. Review the evidence before deciding.");
-  list(byId("checks"), item.ocr_checks.map(describeCheck), "No document pre-check submitted.");
-  list(byId("accommodations"), item.accommodations_requested, "None requested.");
+  const local = mode === "local" && !item.is_synthetic;
+  byId("case-title").setAttribute("aria-describedby", local ? "case-status handoff-title" : "case-status");
+  if (local) {
+    byId("local-handoff").hidden = byId("return-applicant").hidden = false;
+    byId("back-to-applicant").href = byId("return-applicant").href = "/#review-" + encodeURIComponent(item.case_id);
+  }
+  byId("preview-heading").textContent = item.is_synthetic ? "Example applicant view" : "What the applicant will see";
+  byId("record").textContent = item.is_synthetic ? "Record decision" : "Record decision and share update";
+  list(byId("triggers"), item.review_triggers.map(reviewInstruction), "No alerts. Check the evidence before you decide.");
+  list(byId("checks"), item.ocr_checks.map(describeCheck), "No document check was sent.");
+  byId("checks").classList.toggle("attention", item.ocr_checks.some(check => !check.is_acceptable));
+  list(byId("accommodations"), item.accommodations_requested.map(help => visitOptions.get(help) || help), "None requested.");
   for (const result of item.eligibility_report.decisions) {
     const code = result.programme_code;
     const override = item.programme_overrides[code];
     const details = add(byId("outcomes"), "details", "", "match");
-    const status = override ? "Officer override · " + outcomes[override] : outcomes[result.status];
-    add(details, "summary", programmes[code] + " · " + status);
+    const status = override ? "Officer’s result · " + outcomes[override] : outcomes[result.status];
+    add(details, "summary", programmes[code].title + " · " + status);
+    add(details, "p", result.programme_name, "source-label");
     if (override) {
       details.open = true;
-      add(details, "p", "Officer outcome — " + outcomes[override], "officer-result");
+      add(details, "p", "Officer’s result — " + outcomes[override], "officer-result");
     }
-    add(details, "p", "Original rule outcome — " + outcomes[result.status]);
+    add(details, "p", "First result — " + outcomes[result.status]);
     if (result.monthly_or_one_time_benefit_ttd) {
       const amount = result.monthly_or_one_time_benefit_ttd.toLocaleString("en-US");
       add(details, "p", code === "TATT" ? "Up to TT$" + amount + " once" : "TT$" + amount + " per month");
     }
-    list(details, result.reasons);
+    list(details, result.policy_contradiction_alerts.map(explain));
+    list(details, result.reasons.map(explain));
     if (result.missing_requirements.length) {
-      add(details, "p", "Evidence still needed");
-      list(details, result.missing_requirements);
+      add(details, "p", "What is missing");
+      list(details, result.missing_requirements.map(explain));
     }
+    const change = add(details, "button", "Change this result", "secondary change-result");
+    change.setAttribute("aria-label", "Change this result for " + programmes[code].title);
+    change.onclick = () => startOverride(code);
   }
   for (const source of item.policy_citations) {
     const details = add(byId("sources"), "details", "", "match");
     add(details, "summary", source.title);
-    add(details, "p", source.agency + " · " + source.section);
-    add(details, "p", source.content);
-    const link = add(details, "a", "Open official source (new tab)");
-    link.setAttribute("aria-label", "Open official source (new tab) for " + source.title);
-    link.href = source.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    showSource(details, source);
   }
   for (const event of [...item.audit_log].reverse()) {
     const li = add(byId("timeline"), "li");
@@ -231,36 +275,155 @@ function showCase(item) {
     const time = add(li, "time", stamp.format(new Date(event.timestamp_utc)) + " (T&T)");
     time.dateTime = event.timestamp_utc;
     add(li, "p", roles[event.actor_role] + " · " +
-      (event.previous_status ? statuses[event.previous_status][0] + " → " : "") + statuses[event.new_status][0]);
-    add(li, "p", event.notes);
+      (event.previous_status ? statuses[event.previous_status].label + " → " : "") + statuses[event.new_status].label);
+    const created = event.action === "CASE_CREATED" && event.notes === "Pre-assessment queued for human review.";
+    add(li, "p", created ? "Sent for a person to check." : event.notes);
+    if (event.applicant_message) {
+      const message = add(li, "div", "", "applicant-copy");
+      add(message, "strong", item.is_synthetic ? "Example message" : "Message to the applicant");
+      add(message, "p", event.applicant_message);
+    }
   }
 }
+
+function showPreview() {
+  const status = decisionStatuses[byId("action").value];
+  const needsMessage = status === "NEEDS_INFO" && !active.is_synthetic;
+  byId("applicant-message").required = needsMessage;
+  byId("message-requirement").textContent = needsMessage ? "(required)" : "(optional)";
+  byId("message-hint").textContent = status === "NEEDS_INFO"
+    ? "Name the missing document or detail and explain how to provide it. Use up to 500 characters."
+    : "Explain the next step in plain language. Use up to 500 characters.";
+  byId("applicant-preview").hidden = !status;
+  if (!status) return;
+  const {title, next} = reviewStatusCopy(status, mode);
+  byId("preview-title").textContent = title;
+  byId("preview-next").textContent = next;
+  const code = byId("programme").value;
+  const result = byId("outcome").value;
+  const changes = {...active.programme_overrides};
+  if (status === "OVERRIDDEN_BY_OFFICER" && code && result) changes[code] = result;
+  byId("preview-outcome").textContent = changedResults(active.eligibility_report.decisions, changes)
+    .map(change => change.programme + " · " + change.original + " → " + change.current).join("\n");
+}
+// Keep typed text outside the live region so it is not repeated with every keystroke.
+byId("applicant-message").oninput = event => {
+  byId("preview-message").textContent = event.target.value.trim();
+};
+byId("outcome").addEventListener("change", showPreview);
 
 function toggleOverride() {
   const hidden = byId("action").value !== "OVERRIDE_RULE_OUTCOME";
   byId("override").hidden = byId("override").disabled = hidden;
+  showPreview();
 }
 byId("action").addEventListener("change", toggleOverride);
+
+function showCurrentResult() {
+  const code = byId("programme").value;
+  const original = active?.eligibility_report.decisions.find(result => result.programme_code === code);
+  byId("current-result").textContent = original
+    ? "Current result — " + outcomes[active.programme_overrides[code] || original.status] : "";
+}
+byId("programme").addEventListener("change", () => {
+  // A new programme always needs its own explicit outcome.
+  byId("outcome").value = "";
+  byId("outcome").nextElementSibling.textContent = "";
+  showCurrentResult();
+  showPreview();
+});
+
+function startOverride(code) {
+  if (byId("decision").inert) return;
+  if (byId("decision").hidden) resetDecision();
+  byId("action").value = "OVERRIDE_RULE_OUTCOME";
+  byId("action").dispatchEvent(new Event("change"));
+  byId("programme").value = code;
+  byId("programme").dispatchEvent(new Event("change"));
+  byId("outcome").focus();
+}
+
+byId("jump-history").onclick = () => byId("audit-title").focus();
+byId("jump-decision").onclick = byId("resume-decision").onclick = () => byId("form-title").focus();
+byId("another-decision").onclick = () => {
+  resetDecision();
+  byId("form-title").focus();
+};
 
 function clearDecisionMessages() {
   byId("note").removeAttribute("aria-invalid");
   byId("arrangements").removeAttribute("aria-invalid");
-  byId("decision-success").hidden = true;
-  byId("decision-error").textContent = byId("decision-success").textContent = "";
+  byId("applicant-message").removeAttribute("aria-invalid");
+  if (byId("reload-case").hidden) byId("decision-error").textContent = "";
 }
 
 function resetDecision() {
   byId("decision").reset();
+  byId("decision").hidden = byId("decision").inert = false;
+  byId("record").disabled = false;
+  byId("reload-case").hidden = byId("saved").hidden = true;
+  byId("history-update").hidden = byId("resume-decision").hidden = true;
+  reviewLink("next-case", null);
+  for (const id of ["next-message", "decision-success", "handoff-status", "current-result",
+                    "preview-title", "preview-outcome", "preview-next", "preview-message"]) byId(id).textContent = "";
   for (const el of byId("decision").querySelectorAll(".full-value")) el.textContent = "";
   clearDecisionMessages();
   toggleOverride();
+}
+
+// Keep the draft on the page. A reviewer must read the update and submit again.
+byId("reload-case").onclick = async () => {
+  const current = navigation;
+  const reload = byId("reload-case");
+  byId("decision").inert = true;
+  say("Loading the latest case history.");
+  try {
+    const {data} = await api("cases/" + active.case_id);
+    if (current !== navigation) return;
+    showCase(data);
+    showCurrentResult();
+    showPreview();
+    reload.hidden = true;
+    byId("history-update").hidden = byId("resume-decision").hidden = false;
+    byId("record").disabled = false;
+    clearDecisionMessages();
+    byId("audit-title").focus();
+    say("Latest history loaded. Check your draft before recording another decision.");
+  } catch (error) {
+    if (current !== navigation) return;
+    if (error instanceof SignInRequired) return signOut(error.message);
+    say("");
+    byId("decision-error").textContent = error.message + " Your draft has not been saved.";
+  } finally {
+    if (current === navigation) {
+      byId("decision").inert = false;
+      if (!reload.hidden) reload.focus();
+    }
+  }
+};
+
+async function offerNextCase(packet) {
+  // Refresh the small list independently so a network error cannot mask a saved decision.
+  const message = byId("next-message");
+  try {
+    const {data} = await api("cases/queue");
+    if (active !== packet || byId("saved").hidden) return;
+    summaries = data;
+    const next = nextPending(filterCases(summaries, filters()), packet);
+    reviewLink("next-case", next);
+    if (!next) message.textContent = "No other pending " + (packet.is_synthetic ? "examples" : "submissions") + " match these filters.";
+  } catch (error) {
+    if (active !== packet || byId("saved").hidden) return;
+    if (error instanceof SignInRequired) return signOut(error.message);
+    message.textContent = "Could not check for another case. Return to the case list to refresh it.";
+  }
 }
 
 byId("decision").oninput = clearDecisionMessages;
 byId("decision").onsubmit = async event => {
   event.preventDefault();
   const record = byId("record");
-  if (!active || record.disabled) return;
+  if (!active || record.disabled || byId("decision").hidden) return;
   const failure = byId("decision-error");
   clearDecisionMessages();
   const note = byId("note").value.trim();
@@ -270,14 +433,20 @@ byId("decision").onsubmit = async event => {
     control.focus();
   }
   if (note.length < 5) return invalid(byId("note"), "Give a reason of at least 5 characters.");
+  const messageField = byId("applicant-message");
+  if (messageField.required && !messageField.value.trim()) {
+    return invalid(messageField, "Tell the applicant what is missing and how to provide it.");
+  }
   // Mirror the server check so the reader can identify the offending field.
-  for (const control of [byId("note"), byId("arrangements")]) {
+  for (const [control, label] of [[byId("note"), "your reason"], [byId("arrangements"), "the visit arrangements"],
+                                [messageField, "your message to the applicant"]]) {
     if (/@|https?:\/\/|(?:\d[\s().+-]*){6,}/i.test(control.value)) {
-      const label = control.id === "note" ? "Officer rationale" : "Visit arrangements";
-      return invalid(control, "Remove contact details and personal identifiers from " + label + ".");
+      return invalid(control, "Remove contact details and anything that could identify someone from " + label + ".");
     }
   }
   const decision = {actor_role: reviewerRole || byId("role").value, action: byId("action").value,
+    expected_event_id: active.audit_log.at(-1).event_id,
+    applicant_message: messageField.value.trim() || null,
     officer_note: note, accommodation_notes: byId("arrangements").value.trim() || null};
   if (decision.action === "OVERRIDE_RULE_OUTCOME") {
     decision.override_programme_code = byId("programme").value;
@@ -288,24 +457,33 @@ byId("decision").onsubmit = async event => {
   byId("decision").inert = true;
   say("Recording decision.");
   try {
-    const {data: packet} = await api("cases/" + active + "/decision", "POST", decision);
+    const {data: packet} = await api("cases/" + active.case_id + "/decision", "POST", decision);
     if (current !== navigation) return;
     showCase(packet);
     resetDecision();
     const message = byId("decision-success");
-    message.textContent = actions[decision.action] + ". Decision recorded in the audit log for " + active + ".";
-    message.hidden = false;
+    message.textContent = actions[decision.action] + ". Decision saved in the case history for " + packet.case_id + ".";
+    byId("handoff-status").textContent = packet.is_synthetic
+      ? "This is an example. No one receives this update."
+      : mode === "local"
+        ? "Open the applicant’s update, then hand the device back so they can see their next step."
+        : "The applicant can see this update in the browser they used to send their results.";
+    byId("decision").hidden = true;
+    byId("saved").hidden = false;
     message.focus();
+    if (mode === "staff" || packet.is_synthetic || summaries.length) offerNextCase(packet);
   } catch (error) {
     if (current !== navigation) return;
     if (error instanceof SignInRequired) return signOut(error.message);
+    if (error instanceof StaleDecision) byId("reload-case").hidden = false;
     failure.textContent = error.message;
   } finally {
-    byId("decision").inert = false;
-    record.disabled = false;
     if (current === navigation) {
+      byId("decision").inert = false;
+      record.disabled = !byId("reload-case").hidden;
       say("");
-      if (failure.textContent && document.activeElement === document.body) record.focus();
+      if (record.disabled) byId("reload-case").focus();
+      else if (failure.textContent && document.activeElement === document.body) record.focus();
     }
   }
 };
@@ -315,13 +493,16 @@ function configurePortal(value) {
   mode = value;
   byId("clear-session").hidden = mode === "staff";
   byId("role-choice").hidden = byId("role").disabled = mode === "staff";
-  byId("queue-intro").textContent = mode === "staff"
-    ? "Review submitted summaries for referral. Cases and decisions clear when the server restarts."
-    : "This queue shows examples and submissions from this browser session. Review them in person with someone you trust. Clear this session before sharing the device again.";
+  byId("local-intro").hidden = mode !== "local";
+  byId("staff-intro").hidden = mode !== "staff";
   if (mode === "local" && "BroadcastChannel" in window) {
     // Other open portal tabs must also remove their copy of the cleared cases.
     localTabs = new BroadcastChannel("humanova-local-review");
-    localTabs.onmessage = event => { if (event.data === "cleared") returnToQueue(); };
+    localTabs.onmessage = event => {
+      if (event.data !== "cleared") return;
+      forgetReview();
+      returnToQueue();
+    };
   }
 }
 
@@ -377,37 +558,42 @@ function returnToQueue() {
 
 byId("clear-session").onclick = async () => {
   if (mode !== "local" || !window.confirm(
-    "Delete this browser session’s submissions and decisions? The examples will reset. This cannot be undone."
+    "Clear this tab’s answers and delete the cases and decisions from this browser session? The examples will reset. You cannot undo this."
   )) return;
   byId("clear-session").disabled = true;
+  // Clear this tab even if the user leaves before the server replies.
+  const cleared = clearDraft();
+  const forgotten = forgetReview();
   try {
     await api("cases", "DELETE");
     if (mode !== "local") return;
     localTabs?.postMessage("cleared");
     returnToQueue();
   } catch {
-    byId("load-error").textContent = "Could not confirm that the session cleared. Check your connection and try again.";
+    byId("load-error").textContent = "We could not tell if the cases and decisions were deleted. Check your connection and try again.";
   } finally {
+    if (!cleared || !forgotten) byId("load-error").textContent += " Couldn’t clear all saved details from this tab. Close it before sharing your device.";
     byId("clear-session").disabled = false;
   }
 };
 
 async function navigate({focus = true, refresh = false} = {}) {
   const current = ++navigation;
-  const previous = active;
+  const previous = active?.case_id;
   const id = /^#(?:SYNTH-CASE-\d{3,}|CASE-[A-F0-9]{8})$/.test(location.hash) ? location.hash.slice(1) : null;
   clearCase();
   resetDecision();
   byId("load-error").textContent = "";
   byId("detail").hidden = true;
-  byId("queue").hidden = Boolean(id) || !mode || (mode === "staff" && !reviewerRole);
+  // Keep a visible list during manual refresh, but never reveal pre-decision rows on return.
+  if (!refresh) byId("queue").hidden = true;
   // Announce only noticeable waits. Focus describes the destination on navigation.
   say("");
   let slow = false;
   const loading = setTimeout(() => {
     if (current !== navigation) return;
     slow = true;
-    say(id ? "Loading review." : "Loading queue.");
+    say(id ? "Loading review." : "Loading case list.");
   }, 700);
   try {
     if (!mode) {
@@ -422,7 +608,7 @@ async function navigate({focus = true, refresh = false} = {}) {
       return;
     }
     // Verify the reviewer against the queue even when a bookmarked case no longer exists.
-    const {data, role} = await api(id && !signingIn ? "cases/" + id : "cases");
+    const {data, role} = await api(id && !signingIn ? "cases/" + id : "cases/queue");
     if (current !== navigation) return;
     if (slow) say("");
     if (mode === "staff") {
@@ -446,15 +632,16 @@ async function navigate({focus = true, refresh = false} = {}) {
       updateQueue(data, !focus && (refresh || slow));
       if (focus) {
         const prior = document.querySelector('.case-link[href="#' + previous + '"]');
-        (prior || byId("queue-title")).focus();
+        (prior || byId(previous ? "queue-heading" : "queue-title")).focus();
       }
     }
   } catch (error) {
     if (current !== navigation) return;
     say("");
     if (error instanceof SignInRequired || (mode === "staff" && !reviewerRole)) return signOut(error.message);
+    updateQueue(summaries, false);
     byId("queue").hidden = false;
-    byId("load-error").textContent = error.message + " Use Refresh to reload the queue.";
+    byId("load-error").textContent = error.message + " Use Refresh to load the case list again.";
     byId("refresh").focus();
   } finally {
     clearTimeout(loading);

@@ -1,6 +1,6 @@
 # Responsible AI
 
-**Phase 4 prototype.** People can use their own information for eligibility and document checks. They choose whether to submit a summary for human review. The project uses synthetic examples for development, tests and public demonstrations.
+**Phase 4 prototype.** People can use their own information for eligibility and document checks. They choose whether to submit a summary for human review.
 
 ## Purpose and accountable decisions
 
@@ -10,11 +10,11 @@ The deterministic engine's `ELIGIBLE`, `CONDITIONALLY_ELIGIBLE` and `INELIGIBLE`
 
 A newly identified DAGA/DAGM route can produce a preliminary TATT referral without a duplicate medical report. TATT must still establish actual receipt of a qualifying disability grant and approve the subsidy. Unknown facts must remain visible for review.
 
-## Evidence, conflict and uncertainty
+## Evidence and uncertainty
 
-The policy corpus contains eight project-authored factual summaries with official URLs, supporting sources, source notes and checks dated 2026-12-15. Retrieval preserves those summaries verbatim; it does not present them as verbatim government quotations. Underlying publications retain their own rights.
+The policy corpus contains seven project-authored factual summaries with official URLs, supporting sources, source notes and check dates. Retrieval preserves the project’s wording. Underlying publications retain their own rights.
 
-The adult webpage and linked application form publish conflicting age/residency criteria. The engine raises that conflict for caseworker review; no verified official declaration establishes that the form is erroneous. The 90-day processing figure is historical Ministry service guidance, not a promised deadline.
+The [Ministry’s adult grant guidance](https://www.social.gov.tt/disability-assistance-grant-adults/), rechecked on 2026-12-30, requires applicants to be 18 or older and to have lived in T&T for the 3 years immediately before applying. The older form criteria play no role in eligibility or review priority. The historical 90-day processing estimate carries no guarantee.
 
 Review sources for changes before consequential use. Keep programme interpretations versioned and distinguish current guidance, historical information, prototype assumptions and official decisions. A retrieval score is a relevance ranking, not evidence that an answer or eligibility result is correct.
 
@@ -30,9 +30,11 @@ Treat retrieved text, uploaded documents and model output as untrusted data. The
 
 ## Privacy and synthetic data
 
-Keep personal records out of the repository, fixtures, screenshots, recordings, tests and demonstrations. Use the [ten fictional profiles and four watermarked documents](../data/README.md) for those purposes. The generator uses no applicant records. Live answers and uploads never enter the generator, test data or policy index.
+The [example data generator](../data/README.md) creates ten profiles and four watermarked documents independently of applicant records. Live answers and uploads never enter the generator, test data or policy index.
 
-The eligibility form asks about age, residence, disability, household circumstances, income and existing benefits. It does not need an applicant's name, identification number or contact details. The server evaluates the form in memory and retrieves citations using fixed programme queries. It keeps no profile after the request. The browser keeps answers available for editing until the user starts again, reloads or leaves the page.
+The eligibility form asks about age, residence, disability, household circumstances, income and existing benefits. It does not need an applicant's name, identification number or contact details. The server evaluates the form in memory and retrieves citations using fixed programme queries. It keeps no profile after the request.
+
+The browser remembers text size and contrast in local storage. It keeps the eligibility answers and current step separately in this tab’s session storage. Anyone using this tab can resume the check, including after a reload or a visit to the portal. Browsers may also restore a closed tab. Before sharing the device, choose **Clear answers** during the check or **Start again** on the results page. These controls leave the display settings and any submitted cases in place.
 
 Protect data while it travels to the server and while it is processed. Use localhost for single-device use and HTTPS for network access. Keep request bodies, cookies, authorization headers and sensitive fields out of logs, telemetry, crash reports and model caches. Check the hosting environment for request buffering or automatic recordings before deployment.
 
@@ -40,26 +42,32 @@ Camera previews stay in the browser. Selecting **Check document** sends the phot
 
 Text recognition can miss a word or mistake a label for a completed field. Blur scores can also be affected by background texture. The name check can match tokens in different places on a page. An officer must verify identity, dates, signatures, stamps and completeness. A failed photo check should lead to clearer instructions or human help. It never changes eligibility.
 
-The service worker caches only public interface files. Pressing the microphone starts recognition directly. A second press or Escape stops it. Browser permission controls still apply. An inline note explains that the [browser’s speech service](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may process audio remotely. Check the filled answer, or type it to avoid sending speech. Avoid reading sensitive results aloud in shared spaces.
+The service worker caches only public interface files. Pressing the microphone starts recognition directly. A second press or Escape stops it. Browser permission controls still apply. An inline note explains that the [browser’s speech service](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may process audio remotely. Check the filled answer, or type it to avoid sending speech.
+
+**Start voice check** turns on a guided conversation. The microphone opens after each question and closes before Humanova repeats the answer it understood. Say “go back” to correct it. Only a spoken confirmation at the end sends the answers for evaluation in this mode. Humanova saves the same form draft as for manual entry and keeps no recordings or transcripts. Choosing **Stop voice check**, hiding the tab or leaving the check ends the conversation. Returning to the tab does not restart the microphone.
+
+Read-aloud prefers Samantha and then English voices installed on the device. If the browser uses a [remote voice](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService), its speech service may process the text being read, including spoken answer confirmations and result descriptions. Avoid reading sensitive information aloud in shared spaces.
 
 ## Human review and accountability
 
-Only **Send Pre-Assessment for Human Review** creates a case. The form identifies who can see it. The server receives the answers again to recompute the assessment. It assigns a random reference and keeps the results, review triggers, policy citations, chosen district and visit accommodations in memory. The latest document check contributes only selected flags and fixed labels if the person chooses to include it.
+**Ask for a review** opens the review options. The form identifies who can see the summary. A case is created only when the applicant chooses **Prepare my review on this device** or **Send my results for a person to check**. The server receives the answers again to recompute the assessment. It assigns a random reference and keeps the results, review triggers, policy citations, chosen district and visit accommodations in memory. The latest document check contributes only selected flags and fixed labels if the person chooses to include it. Later document checks never update an existing submission.
 
 Submitted cases omit the applicant's name, original form, disability category field, photos, filenames and recognized text. The results can still reveal health or financial circumstances. A combination of district, visit arrangements and results could identify someone in a small community. Treat the summary and notes as sensitive.
 
-- **Local review** uses a browser session cookie. A person with that browser session can see the submissions and record decisions under either role. This supports in-person review with someone the applicant trusts. Use **Clear this session** in the queue to remove the session's cases and decisions from the server and reset the examples. Close other open tabs on shared devices. Resetting the form or losing the cookie does not erase a submitted summary.
+- **Local review** uses a browser session cookie. A person with that browser session can see the submissions and case history and record decisions under either role. This supports in-person review with someone the applicant trusts. Use **Clear this session** on **My review** or in the queue to clear the current tab’s eligibility answers, remove the session's cases and decisions from the server and reset the examples. Clear any drafts in other tabs before sharing a device. Resetting the form or losing the cookie does not erase a submitted summary.
 - **Staff review** uses a separate queue that starts empty. Each enabled role has a key. Reviewers must sign in to list or open cases and record decisions, and the server checks the role on each decision. Anyone holding a valid key can see all submissions and act in that role. Signing out clears the portal view and key from the page. Summaries and decisions remain in server memory until restart.
 
-Priority controls queue ordering only. A policy conflict or failed document check raises priority. A reviewer should resolve the conflict or help the applicant correct the document. A high priority is never evidence against the applicant. A referral sends nothing to an agency and cannot award or refuse a benefit.
+**My review** shows the original results, the latest decision’s message, status, changes and next steps. The applicant view excludes the reviewer’s rationale, visit notes and audit history. Anyone using the submitting browser session can read the update. The tab stores the reference separately from the eligibility draft. In staff mode a separate session cookie grants access to this case’s update only. Use **Clear my access** to revoke it and clear this tab’s answers before sharing a device. **Start a new check** leaves access in place. The reference alone cannot restore access once the session ends.
+
+Priority controls queue ordering only. A failed document check raises priority so a reviewer can help the applicant correct the document. A high priority is never evidence against the applicant. A referral sends nothing to an agency and cannot award or refuse a benefit.
 
 Each action records a role and requires a rationale. An override records the programme and changed outcome separately from the original calculation. The server appends a frozen audit entry for every change and returns independent copies to clients. The log exists only in the running process. It cannot serve as a durable audit trail.
 
-Keep names, contact details and identifiers out of the officer rationale and visit arrangements. Validation rejects obvious contact information and long numbers but cannot detect every identifier. Before wider deployment, establish individual staff accounts, case assignment and role-specific authority, evidence review, appeals, protected audit retention, deletion and correction procedures, and incident response. See [review setup](../README.md#human-review).
+Keep names, contact details and identifiers out of the officer rationale, visit arrangements and messages to applicants. Validation rejects obvious contact information and long numbers but cannot detect every identifier. Before wider deployment, establish individual staff accounts, case assignment and role-specific authority, evidence review, appeals, protected audit retention, deletion and correction procedures, and incident response. See [review setup](../README.md#configure-staff-review).
 
 ## Inclusion and accessibility
 
-The interface targets WCAG 2.2 AA. It offers Easy Read wording, text resizing, high contrast, visible keyboard focus, labeled inputs, linked errors and spoken feedback. Automated checks cover both flows. Manual screen-reader testing and live speech checks with local accents are still needed.
+The interface targets WCAG 2.2 AA. It uses plain language throughout, with pictures alongside questions and results. It offers text resizing, high contrast, visible keyboard focus, labeled inputs, linked errors and spoken feedback. Automated checks cover both flows. Manual screen-reader testing and live speech checks with local accents are still needed.
 
 Include people with disabilities and relevant community representatives in evaluation. Check whether limited connectivity, missing documents, language differences, communication needs or uncertain data create avoidable barriers. Provide human assistance and a correction path.
 

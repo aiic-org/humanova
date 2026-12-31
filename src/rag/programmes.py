@@ -20,7 +20,6 @@ _SOURCES = {
     "DAGM": ("msdfs-minor-disability-assistance", "Minor Disability Assistance Grant for children"),
     "PAG": ("msdfs-public-assistance", "Public Assistance Grant household means test"),
     "TATT": ("tatt-assistive-mobile-device", "TATT assistive mobile device TT$900 subsidy"),
-    "FORM": ("msdfs-adult-form-discrepancy", "Adult form discrepancy 18+ vs 40+ residency 3 vs 20"),
 }
 _retrieval_lock = Lock()
 
@@ -50,9 +49,7 @@ def programme_citations(
     for decision in report.decisions:
         code = decision.programme_code
         sources = []
-        if include_ineligible or decision.status != "INELIGIBLE" or decision.policy_contradiction_alerts:
+        if include_ineligible or decision.status != "INELIGIBLE":
             sources.append(_source(code))
-        if decision.policy_contradiction_alerts:
-            sources.append(_source("FORM"))
         citations[code] = deepcopy(sources)
     return citations

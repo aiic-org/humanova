@@ -18,7 +18,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.formparsers import MultiPartException, MultiPartParser
 
 from src.caseworker.dashboard import (
-    CasePacket, CreateCaseRequest, OfficerDecisionRequest, ReviewStatus,
+    ApplicantSummary, ApplicantUpdate, CasePacket, CaseSummary, CreateCaseRequest,
+    OfficerDecisionRequest, ReviewMode, ReviewStatus, StaleDecision,
 )
 from src.engine.rules import ApplicantProfile, EligibilityReport, evaluate_eligibility
 from src.ocr.validator import (
@@ -29,7 +30,7 @@ from src.ocr.validator import (
     validate_document_bytes,
 )
 from src.rag.programmes import SourceUnavailable, programme_citations
-from src.ui.review import ReviewMode, ReviewQueues
+from src.ui.review import ReviewQueues
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 _startup_lock = Lock()
@@ -121,7 +122,10 @@ def review_mode() -> dict[str, ReviewMode]:
 
 @app.post("/api/cases", status_code=201)
 def create_case(submission: CreateCaseRequest, request: Request, response: Response) -> CasePacket:
-    return _queues().for_submission(request, response).create_case(submission)
+    queues = _queues()
+    packet = queues.for_submission(request, response).create_case(submission)
+    queues.offer_updates(packet.case_id, request, response)
+    return packet
 
 
 @app.delete("/api/cases", status_code=204)
@@ -139,6 +143,11 @@ def list_cases(
     return _queues().for_reviewer(request, response).list_cases(status, has_contradiction, district)
 
 
+@app.get("/api/cases/queue")
+def case_queue(request: Request, response: Response) -> list[CaseSummary]:
+    return _queues().for_reviewer(request, response).list_summaries()
+
+
 @app.get("/api/cases/{case_id}")
 def case_detail(case_id: str, request: Request, response: Response) -> CasePacket:
     try:
@@ -147,12 +156,32 @@ def case_detail(case_id: str, request: Request, response: Response) -> CasePacke
         raise HTTPException(404, "Review case not found.") from None
 
 
+@app.get("/api/cases/{case_id}/update")
+def applicant_update(case_id: str, request: Request, response: Response,
+                     summary: bool = False) -> ApplicantUpdate | ApplicantSummary:
+    try:
+        return _queues().applicant_update(case_id, request, response, summary)
+    except KeyError:
+        raise HTTPException(404, "Review update not found.") from None
+
+
+@app.delete("/api/cases/{case_id}/update", status_code=204)
+def revoke_applicant_updates(case_id: str, request: Request, response: Response):
+    try:
+        _queues().revoke_updates(case_id, request, response)
+    except KeyError:
+        raise HTTPException(404, "Review update not found.") from None
+
+
 @app.post("/api/cases/{case_id}/decision")
 def record_decision(case_id: str, decision: OfficerDecisionRequest,
                     request: Request, response: Response) -> CasePacket:
     try:
-        queue = _queues().for_reviewer(request, response, decision.actor_role)
+        queue = _queues().for_reviewer(request, response, decision.actor_role,
+                                       expected_event_id=decision.expected_event_id)
         return queue.record_decision(case_id, decision)
+    except StaleDecision:
+        raise HTTPException(409, "This case has changed. Review the latest history before saving.") from None
     except KeyError:
         raise HTTPException(404, "Review case not found.") from None
 

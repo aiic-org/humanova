@@ -129,6 +129,142 @@ def test_dates_on_an_id_are_not_a_registration_number(monkeypatch):
     assert not result.is_acceptable
 
 
+def test_reverse_of_id_requires_the_registration_number_not_the_insurance_number():
+    labels = "expiry date citizenship status trinidad tobago registration no"
+    other = "national insurance no 12345678901"
+    for value, expected in [("", ["registration number"]), ("12345678901", [])]:
+        _, missing, _ = validator._check_rows([labels, value, other], "national_id", [])
+        assert missing == expected
+
+
+def test_id_name_with_joined_multiword_surname_and_given_names_first():
+    rows = ["delacruz alex jo"]
+    for entered in ("Alex Jo De La Cruz", "De La Cruz Alex Jo"):
+        assert validator._name_found(rows[0], "national_id", validator._normalise(entered).split())
+    assert not validator._name_found(rows[0], "national_id", ["alex", "jo", "de", "la", "cru"])
+    assert not validator._name_found(rows[0], "national_id", ["jo", "alex", "de", "la", "cruz"])
+
+
+@pytest.mark.parametrize("change,expected", [
+    ({}, True),
+    ({"expiry": ("2032 02 31", 400, 70)}, None),  # Invalid date.
+    ({"expiry": ("2020 07 21", 400, 70)}, None),  # Earlier than issue.
+    ({"expiry": ("2032 07 21", 100, 220)}, None),  # Single-column list.
+    ({"country": ("trinidad tobago", 100, 320)}, None),
+    ({"number": ("12345678901", 410, 120)}, False),  # Unrelated number.
+    ({"number": ("19980602567", 410, 320)}, False),  # Insurance row.
+    ({"number": ("19980602567", 105, 120)}, False),  # Wrong column.
+    ({"number": ("19980602", 410, 120)}, False),  # Date alone.
+])
+def test_id_layout_when_ocr_misses_the_headings(change, expected):
+    # Use OCR boxes only, with the order shuffled and the card turned sideways.
+    fields = {
+        "country": ("trinidad tobago", 160, 170),
+        "number": ("19980602567", 410, 120),
+        "birth": ("1998 06 02", 100, 120),
+        "expiry": ("2032 07 21", 400, 70),
+        "issue": ("2022 07 21", 100, 70),
+    }
+    fields.update(change)
+    lines = []
+    for text, x, y in fields.values():
+        box = [[500 - y - dy, x + dx] for dx, dy in ((-80, -12), (80, -12), (80, 12), (-80, 12))]
+        lines.append([box, text, 1.0])
+    rows = [line[1] for line in lines]
+    layout = validator._id_layout_registration(lines, rows)
+    assert layout is expected
+    detected, missing, _ = validator._check_rows(rows, "national_id", [], layout_registration=layout)
+    assert (not missing) is (expected is True)
+    assert "expiry date and citizenship status" not in detected
+    if expected is False:
+        assert missing == ["registration number"]
+
+
+@pytest.mark.parametrize("entered,expected", [
+    ("Taylor, Alex Jo Lee", True),
+    ("Alex Jo Lee Taylor", True),
+    ("Taylor Alex Jo Le", False),
+    ("Alex Jon Lee Taylor", False),
+    ("Taylor Alex Lee", False),
+    ("Taylor Jo Alex Lee", False),
+    ("Tay Alex Jo Lee", False),
+])
+def test_id_matches_merged_given_names_only_at_whole_word_boundaries(entered, expected):
+    rows = ["taylor alexjolee", "trinidad tobago", "national identification card", "12345678901"]
+    _, missing, matches = validator._check_rows(rows, "national_id", validator._normalise(entered).split())
+    assert not missing and matches is expected
+
+
+@pytest.mark.parametrize("size,expected", [
+    ((696, 463), True), ((463, 696), True), ((500, 400), True), ((400, 500), True),
+    ((750, 399), False), ((399, 750), False), ((499, 499), False),
+])
+def test_id_resolution_in_either_orientation(monkeypatch, size, expected):
+    def read(pixels):
+        assert expected, "A too-small photo should skip OCR"
+        return [[None, "Trinidad & Tobago ID Registration No. 12345678901", 1.0]], None
+
+    monkeypatch.setattr(validator, "_reader", lambda: read)
+    result = validate_document_bytes(synthetic_image(size=size), "national_id")
+    assert result.resolution_ok is expected
+    assert result.is_acceptable is expected
+    if not expected:
+        assert "500 by 400" in result.actionable_feedback[0]
+        assert not result.detected_keywords and not result.missing_elements
+
+
+def test_compact_id_still_needs_a_clear_photo(monkeypatch):
+    monkeypatch.setattr(validator, "_reader", lambda: pytest.fail("Blurry photo should skip OCR"))
+    result = validate_document_bytes(synthetic_image(size=(696, 463), blurred=True), "national_id")
+    assert result.resolution_ok and result.is_blurry and not result.is_acceptable
+    assert not result.missing_elements
+
+
+def test_recognized_back_with_unreadable_number_does_not_ask_to_flip_card(monkeypatch):
+    def read(pixels):
+        rows = ["Expiry date", "Registration No.", "Citizenship status",
+                "Trinidad & Tobago", "National Insurance No.", "12345678901"]
+        return [[None, row, 1.0] for row in rows], None
+
+    monkeypatch.setattr(validator, "_reader", lambda: read)
+    result = validate_document_bytes(synthetic_image(), "national_id")
+    assert result.missing_elements == ["registration number"]
+    assert not result.is_acceptable
+    assert "found the back" in result.actionable_feedback[0]
+    assert "use the back" not in result.actionable_feedback[0]
+
+
+@pytest.mark.parametrize("entry,complete", [
+    ("Date of Birth 02/06/2002", False),
+    ("Signature of Medical Officer", False),
+    ("Medical Officer Signature", False),
+    ("Date 2 June 2026", True),
+    ("Medical Board Number 12345", True),
+])
+def test_medical_prompts_need_a_readable_entry(entry, complete):
+    rows = ["chiefmedicalofficer", "disabilitycertificate", "signature", "date", validator._normalise(entry)]
+    _, missing, _ = validator._check_rows(rows, "medical_certificate", [])
+    assert missing == ([] if complete else ["completed medical report or certificate"])
+
+
+@pytest.mark.parametrize("kind,rows", [
+    ("birth_certificate", ["application forcomputerized birth certificate", "name", "date of birth"]),
+    ("bank_passbook", ["directdepositform", "bank", "account", "client name"]),
+    ("medical_certificate", ["to be eligible for a disability assistance grant", "medical officer",
+                             "permanent", "date 2 june 2026"]),
+])
+def test_application_labels_are_not_supporting_documents(kind, rows):
+    _, missing, match = validator._check_rows(rows, kind, ["name"])
+    assert missing and match is None
+    assert set(missing) <= set(validator.document_field_labels(kind))
+
+
+def test_birth_name_check_preserves_child_surname_and_excludes_parent():
+    text = "surname river given names rain place of birth mother s name rose river"
+    assert validator._name_found(text, "birth_certificate", ["rain", "river"])
+    assert not validator._name_found(text, "birth_certificate", ["rose", "river"])
+
+
 @pytest.mark.parametrize("size", [(499, 700), (800, 499)])
 def test_either_short_dimension_fails(size):
     result = validate_document_bytes(synthetic_image(size=size), "medical_certificate")

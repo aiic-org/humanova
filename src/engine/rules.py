@@ -126,7 +126,6 @@ def _decision(
     missing: list[str],
     context: list[str],
     channels: tuple[str, ...],
-    alerts: list[str] | None = None,
 ) -> ProgrammeDecision:
     if blockers:
         status = "INELIGIBLE"
@@ -141,7 +140,6 @@ def _decision(
         monthly_or_one_time_benefit_ttd=0 if blockers else amount,
         reasons=[*blockers, *context],
         missing_requirements=missing,
-        policy_contradiction_alerts=alerts or [],
         submission_channels=list(channels),
     )
 
@@ -159,28 +157,13 @@ def evaluate_eligibility(profile: ApplicantProfile) -> EligibilityReport:
             "duplicate medical report for TATT Option 1."
         )
 
-    adult_alerts: list[str] = []
-    if 18 <= profile.age < 40:
-        adult_alerts.append(
-            "High-priority MSDFS age contradiction: social.gov.tt adult-grant "
-            "guidance states 18+ years, while the linked AdultsV2 form states "
-            "40+ years. Obtain caseworker clarification of the conflicting sources."
-        )
-    if profile.age >= 18 and 3 <= profile.years_residing_in_tt < 20:
-        adult_alerts.append(
-            "High-priority MSDFS residency contradiction: social.gov.tt adult-grant "
-            "guidance states 3 years residency, while the linked AdultsV2 form "
-            "states 20 years. Obtain caseworker clarification of the conflicting sources."
-        )
-    review.extend(adult_alerts)
-
     adult_blockers: list[str] = []
     if profile.age < 18:
         adult_blockers.append("Adult Disability Assistance requires age 18 or older.")
     if not profile.is_tt_citizen_or_resident:
         adult_blockers.append("Adult grant citizenship or legal residency is not affirmed.")
     if profile.years_residing_in_tt < 3:
-        adult_blockers.append("Adult grant requires at least 3 years of T&T residency.")
+        adult_blockers.append("You must have lived in T&T for the 3 years immediately before applying.")
     if profile.months_abroad_last_3_years > 6 and not profile.medical_absence_exception:
         adult_blockers.append(
             "Absence exceeds 6 months in the last 3 years without the medical-treatment exception."
@@ -193,14 +176,17 @@ def evaluate_eligibility(profile: ApplicantProfile) -> EligibilityReport:
         "Government Medical Officer certification of permanent disability and inability to earn a livelihood."
     ]
     adult_context = [
-        "Preliminary navigation uses the adult webpage's 18+ / 3-year criteria; "
-        "the Local Board assesses evidence and decides the application.",
-        "The combined certification flag cannot prove GMO certification or "
-        "inability to earn a livelihood; those programme-specific facts need verification.",
+        "The Local Board checks your evidence and decides your application.",
+        "The Board must verify that a Government Medical Officer has certified "
+        "that your disability prevents you from earning a living.",
     ]
+    if not adult_blockers:
+        adult_context.insert(
+            0, "You must be 18 or older and have lived in T&T for the 3 years immediately before applying."
+        )
     adult = _decision(
         "DAGA", "MSDFS Disability Assistance Grant (Adults)", 2000,
-        adult_blockers, adult_missing, adult_context, _LOCAL_BOARD, adult_alerts,
+        adult_blockers, adult_missing, adult_context, _LOCAL_BOARD,
     )
     if adult.status != "INELIGIBLE":
         review.append("Verify adult GMO certification, inability to earn a livelihood, and Local Board assessment.")

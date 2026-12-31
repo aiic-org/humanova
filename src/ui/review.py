@@ -4,14 +4,13 @@
 import os
 import secrets
 from threading import Lock
-from typing import Literal
 
 from fastapi import HTTPException, Request, Response
 
-from src.caseworker.dashboard import CaseworkerQueueStore
+from src.caseworker.dashboard import ApplicantSummary, ApplicantUpdate, CaseworkerQueueStore, ReviewMode
 
-ReviewMode = Literal["local", "staff"]
 _COOKIE = "humanova_review"
+_RECEIPT = "humanova_update"
 _PATH = "/api/cases"
 
 
@@ -32,9 +31,11 @@ class ReviewQueues:
         self.mode: ReviewMode = "staff" if self._keys else "local"
         self._shared = CaseworkerQueueStore(seed=self.mode == "local")
         self._sessions: dict[str, CaseworkerQueueStore] = {}
+        self._receipts: dict[str, str] = {}
         self._lock = Lock()
 
-    def _local(self, request: Request, response: Response, *, writing: bool) -> CaseworkerQueueStore:
+    def _local(self, request: Request, response: Response, *, writing: bool,
+               expected_event_id: str | None = None) -> CaseworkerQueueStore:
         # Anonymous reads can use the untouched examples. Every write, including
         # notes on an example, goes into the current browser's own queue.
         token = request.cookies.get(_COOKIE)
@@ -44,9 +45,10 @@ class ReviewQueues:
             if not writing:
                 return self._shared
             # A first decision can only apply to a bundled example. Fail before
-            # allocating a session if the reference belongs to another browser.
+            # allocating a session if the reference is missing or out of date.
             if "case_id" in request.path_params:
-                self._shared.get_case(request.path_params["case_id"])
+                example = self._shared.get_case(request.path_params["case_id"])
+                example.require_current(expected_event_id)
             token = secrets.token_urlsafe(32)
             queue = CaseworkerQueueStore()
             self._sessions[token] = queue
@@ -69,10 +71,46 @@ class ReviewQueues:
             return self._shared
         return self._local(request, response, writing=True)
 
-    def for_reviewer(self, request: Request, response: Response,
-                     actor_role: str | None = None) -> CaseworkerQueueStore:
+    def offer_updates(self, case_id: str, request: Request, response: Response) -> None:
+        # Local review already has a session. In staff mode, grant read access
+        # only to this submission's applicant view, never to the review queue.
+        if self.mode != "staff" or request.headers.get("X-Applicant-Updates") != "1":
+            return
+        token = secrets.token_urlsafe(32)
+        with self._lock:
+            self._receipts[case_id] = token
+        response.set_cookie(_RECEIPT, token, path=f"{_PATH}/{case_id}/update", httponly=True,
+                            samesite="strict", secure=request.url.scheme == "https")
+
+    def _check_receipt(self, case_id: str, request: Request, *, revoke: bool = False) -> None:
+        token = request.cookies.get(_RECEIPT, "")
+        with self._lock:
+            expected = self._receipts.get(case_id)
+            if not expected or not token.isascii() or not secrets.compare_digest(token, expected):
+                raise KeyError(case_id)
+            if revoke:
+                del self._receipts[case_id]
+
+    def applicant_update(self, case_id: str, request: Request, response: Response,
+                         summary: bool) -> ApplicantUpdate | ApplicantSummary:
         if self.mode == "local":
-            return self._local(request, response, writing=actor_role is not None)
+            queue = self._local(request, response, writing=False)
+        else:
+            self._check_receipt(case_id, request)
+            queue = self._shared
+        return queue.applicant_update(case_id, mode=self.mode, summary=summary)
+
+    def revoke_updates(self, case_id: str, request: Request, response: Response) -> None:
+        self._check_receipt(case_id, request, revoke=True)
+        response.delete_cookie(_RECEIPT, path=f"{_PATH}/{case_id}/update", httponly=True,
+                               samesite="strict", secure=request.url.scheme == "https")
+
+    def for_reviewer(self, request: Request, response: Response,
+                     actor_role: str | None = None, *,
+                     expected_event_id: str | None = None) -> CaseworkerQueueStore:
+        if self.mode == "local":
+            return self._local(request, response, writing=actor_role is not None,
+                               expected_event_id=expected_event_id)
         scheme, _, token = request.headers.get("Authorization", "").partition(" ")
         if scheme.lower() == "bearer" and token.isascii():
             for role, key in self._keys.items():

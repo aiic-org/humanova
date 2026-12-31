@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import test from "node:test";
-import {normalizeTT, spokenNumber, voiceGrants, listen, speak} from "../src/ui/static/voice.js";
+import {
+  normalizeTT, spokenNumber, spokenYesNo, spokenDisability, spokenBenefits, voiceGrants, listen, speak,
+} from "../src/ui/static/voice.js";
 
 test("T&T phrases retain programme and place names", () => {
   assert.equal(normalizeTT("em ess dee eff ess, tee ay tee tee, local bored, gee em oh, pass book, affidavid"),
@@ -20,10 +22,80 @@ test("voice fill accepts whole answers and refuses partial or negative amounts",
   }
 });
 
+test("spoken numbers accept whole conversational answers in the right units", () => {
+  for (const [name, answer, value] of [
+    ["age", "I'm twenty-five years old.", 25],
+    ["years_residing_in_tt", "I’ve lived here for five years", 5],
+    ["years_residing_in_tt", "For three and a half years.", 3.5],
+    ["months_abroad_last_3_years", "I was away for two months", 2],
+    ["months_abroad_last_3_years", "None.", 0],
+    ["annual_income_ttd", "I earn six thousand dollars a year.", 6000],
+    ["annual_income_ttd", "I make TT$12,000.50 per year", 12000.5],
+    ["annual_income_ttd", "None", 0],
+    ["annual_income_ttd", "I have no income", 0],
+    ["household_size", "There are three of us", 3],
+    ["household_size", "I live alone", 1],
+    ["years_since_last_tatt_device", "One year ago", 1],
+  ]) assert.equal(spokenNumber(answer, name), value, answer);
+});
+
+test("spoken numbers reject conflicting periods, uncertain counts and wrong units", () => {
+  for (const [name, answer] of [
+    ["age", "six months"],
+    ["years_residing_in_tt", "six years and two months"],
+    ["months_abroad_last_3_years", "I was away for two years"],
+    ["annual_income_ttd", "I earn six thousand dollars a month"],
+    ["annual_income_ttd", "I don't earn six thousand dollars a year"],
+    ["annual_income_ttd", "I get $200 weekly or $800 a month"],
+    ["household_size", "There are three or four of us"],
+    ["years_since_last_tatt_device", "none"],
+  ]) assert.equal(spokenNumber(answer, name), null, answer);
+});
+
+test("spoken Yes and No remain distinct from replies that need another try", () => {
+  for (const answer of ["YES!", "Yeah", "yep", "Yes, I do.", "Yes I have"]) {
+    assert.equal(spokenYesNo(answer), true, answer);
+  }
+  for (const answer of [" No. ", "nope", "No, I don’t.", "No I'm not", "No I have not"]) {
+    assert.equal(spokenYesNo(answer), false, answer);
+  }
+  for (const answer of ["", "maybe", "not yes", "yes or no", "no, actually yes", "yes I don't", "yesterday"]) {
+    assert.equal(spokenYesNo(answer), null, answer);
+  }
+});
+
+test("spoken disability answers match each displayed option and common alternatives", () => {
+  for (const [value, answers] of [
+    ["visual", ["Visual", "Sight", "low vision", "I have a visual impairment."]],
+    ["hearing", ["Hearing", "hard of hearing", "I'm deaf"]],
+    ["physical", ["Physical", "PHYSICAL disability!"]],
+    ["intellectual_developmental", ["Intellectual or developmental", "intellectual", "developmental disability"]],
+    ["multiple", ["Multiple disabilities", "multiple", "More than one disability"]],
+    ["other", ["Other or caregiver", "other", "I’m a care-giver"]],
+  ]) {
+    for (const answer of answers) assert.equal(spokenDisability(answer), value, answer);
+  }
+  for (const answer of ["", "Choose", "not physical", "visual or hearing", "I am not a caregiver", "I have a caregiver", "unsure"]) {
+    assert.equal(spokenDisability(answer), null, answer);
+  }
+});
+
 test("spoken benefits distinguish supported grants and decline negated answers", () => {
   assert.deepEqual(voiceGrants("public assistance and food support"), ["PAG", "Food Support Card"]);
   assert.deepEqual(voiceGrants("MSDFS disability grant"), ["DAGA"]);
   assert.deepEqual(voiceGrants("I don't get public assistance"), []);
+});
+
+test("only an explicit answer of none clears benefit selections", () => {
+  assert.deepEqual(spokenBenefits("Food Support Card"), ["Food Support Card"]);
+  assert.deepEqual(spokenBenefits("I get the Food Support Card and Public Assistance Grant"), ["PAG", "Food Support Card"]);
+  assert.deepEqual(spokenBenefits("Disability Assistance Grant (adult or child)"), ["DAGA"]);
+  assert.deepEqual(spokenBenefits("National Insurance Board Invalidity Grant"), ["NIB Invalidity Grant"]);
+  for (const text of ["None.", "no benefits", "No grants"]) assert.deepEqual(spokenBenefits(text), []);
+  for (const text of ["", "unsure", "not public assistance", "none or public assistance",
+    "I used to get food support", "public assistance or food support", "public assistance and something else"]) {
+    assert.equal(spokenBenefits(text), null, text);
+  }
 });
 
 test("speech controls report unavailability without collecting input", async () => {
@@ -62,8 +134,11 @@ test("voice input starts immediately, ignores cancelled results and handles brow
   const error = t.mock.fn();
   listen(assert.fail, error, assert.fail);
   sessions[1].onerror({error: "not-allowed"});
+  assert.equal(error.mock.callCount(), 0, "wait until the mic disconnects before speaking");
+  sessions[1].onresult({results: [[{transcript: "ignore this"}]]});
   sessions[1].onend();
   assert.equal(error.mock.callCount(), 1);
+  assert.equal(error.mock.calls[0].arguments[1], "not-allowed");
   assert.match(error.mock.calls[0].arguments[0], /permission was denied.*type/i);
 });
 
@@ -139,24 +214,120 @@ test("spoken copy expands local terms", async t => {
   queue.at(-1).onend?.();
 });
 
-test("playback never substitutes another voice or a different Samantha locale", async t => {
-  const {speak, queue} = await playbackStub(t, [remote, tt, {...samantha, lang: "en-GB"}]);
-  const error = await new Promise(resolve => speak("Review the results.", assert.fail, resolve));
-  assert.match(error, /Samantha/);
-  assert.equal(queue.length, 0);
+test("phone application contacts are spoken as letters and individual digits", async t => {
+  const {speak, queue} = await playbackStub(t);
+  speak("Email PWDs@tatt.org.tt or use WhatsApp in Tobago at 722-1274.", () => {}, assert.fail);
+  assert.equal(queue[0].text, "Email P W D S at T A T T dot org dot T T or use WhatsApp in Tobago at 7 2 2, 1 2 7 4.");
+  queue[0].onend();
 });
 
-test("playback finds Samantha when the browser loads voices later", async t => {
-  const voices = [];
+test("the plan reads the Ministry email and toll-free number clearly", async t => {
+  const {speak, queue} = await playbackStub(t);
+  speak("Email info@social.gov.tt or call 800-1673.", () => {}, assert.fail);
+  assert.equal(queue[0].text, "Email info at social dot gov dot T T or call 8 0 0, 1 6 7 3.");
+  queue[0].onend();
+});
+
+test("an installed US English voice works across a reading without Samantha", async t => {
+  const android = {name: "en-us-x-local", lang: "en_US", localService: true, default: true};
+  const voices = [remote, tt, {...android, default: false}, android];
   const {speak, queue} = await playbackStub(t, voices);
-  const error = await new Promise(resolve => speak("Read this.", assert.fail, resolve));
-  assert.match(error, /on screen/);
-  assert.equal(queue.length, 0);
-  voices.push({...samantha, lang: "en_US"});
+  t.mock.timers.enable({apis: ["setTimeout"]});
+  speak("First. Second.", () => {}, assert.fail);
+  voices.push(samantha);
+  queue[0].onend();
+  t.mock.timers.tick(249);
+  assert.equal(queue.length, 1);
+  t.mock.timers.tick(1);
+  assert.equal(queue.length, 2);
+  for (const part of queue) {
+    assert.equal(part.voice, android);
+    assert.equal(part.lang, "en-US");
+    assert.equal(part.rate, 0.7);
+  }
+  queue[1].onend();
+  speak("Next reading.", () => {}, assert.fail);
+  assert.equal(queue[2].voice, samantha);
+});
+
+test("local English takes priority over online voices and other languages", async t => {
+  const spanish = {name: "Default", lang: "es-US", localService: true, default: true};
+  const voices = [spanish, remote, tt];
+  const {speak, queue} = await playbackStub(t, voices);
+  speak("Review the results.", () => {}, assert.fail);
+  assert.equal(queue[0].voice, tt);
+  assert.equal(queue[0].lang, "en-TT");
+  queue[0].onend();
+  voices.pop();
+  speak("Camera off.", () => {}, assert.fail);
+  assert.equal(queue[1].voice, remote);
+  assert.equal(queue[1].lang, "en-US");
+});
+
+test("the first tap can use the browser default even before voices load", async t => {
+  const voices = [];
+  const {speak, queue, engine} = await playbackStub(t, voices);
   speak("Read this.", () => {}, assert.fail);
-  assert.equal(queue[0].voice, voices[0]);
+  assert.equal(queue[0].voice, undefined);
   assert.equal(queue[0].lang, "en-US");
   assert.equal(queue[0].rate, 0.7);
+  queue[0].onend();
+  voices.push({...samantha, lang: "en_US"});
+  speak("Read this.", () => {}, assert.fail);
+  assert.equal(queue[1].voice, voices[0]);
+  assert.equal(queue[1].lang, "en-US");
+  queue[1].onend();
+  for (const getVoices of [undefined, () => [{lang: "fr-FR"}], () => { throw new Error(); }]) {
+    engine.getVoices = getVoices;
+    speak("Read this.", () => {}, assert.fail);
+    assert.equal(queue.at(-1).voice, undefined);
+    assert.equal(queue.at(-1).lang, "en-US");
+    queue.at(-1).onend();
+  }
+});
+
+test("an unavailable voice only retries the affected sentence and keeps the replacement", async t => {
+  const {speak, queue} = await playbackStub(t);
+  t.mock.timers.enable({apis: ["setTimeout"]});
+  const done = t.mock.fn();
+  speak("First. Second. Third.", done, assert.fail);
+  queue[0].onend();
+  t.mock.timers.tick(250);
+  queue[1].onerror({error: "voice-unavailable"});
+  queue[1].onend();
+  queue[1].onerror({error: "interrupted"});
+  queue[2].onend();
+  t.mock.timers.tick(250);
+  assert.deepEqual(queue.map(u => u.text), ["First.", "Second.", "Second.", "Third."]);
+  assert.deepEqual(queue.map(u => u.voice), [samantha, samantha, tt, tt]);
+  queue[3].onend();
+  assert.equal(done.mock.callCount(), 1);
+});
+
+test("a failed online voice gets one attempt with the browser default", async t => {
+  const {speak, queue} = await playbackStub(t, [remote]);
+  const error = t.mock.fn();
+  speak("Check document.", assert.fail, error);
+  queue[0].onerror({error: "network"});
+  assert.equal(queue[1].voice, undefined);
+  assert.equal(queue[1].lang, "en-US");
+  queue[1].onerror({error: "language-unavailable"});
+  assert.equal(queue.length, 2);
+  assert.equal(error.mock.callCount(), 1);
+  assert.match(error.mock.calls[0].arguments[0], /on screen/);
+});
+
+test("a voice that loads during a failed first attempt can finish the same reading", async t => {
+  const voices = [];
+  const {speak, queue} = await playbackStub(t, voices);
+  const done = t.mock.fn();
+  speak("Aim at the centre.", done, assert.fail);
+  voices.push(tt);
+  queue[0].onerror({error: "language-unavailable"});
+  assert.equal(queue[1].voice, tt);
+  assert.equal(queue[1].text, queue[0].text);
+  queue[1].onend();
+  assert.equal(done.mock.callCount(), 1);
 });
 
 test("cancellation ignores late events", async t => {
@@ -166,6 +337,7 @@ test("cancellation ignores late events", async t => {
   const previous = engine.cancel.mock.callCount();
   cancel();
   assert.ok(engine.cancel.mock.callCount() > previous);
+  queue[0].onerror({error: "voice-unavailable"});
   queue[0].onerror?.({error: "canceled"});
   queue.at(-1).onend?.();
   t.mock.timers.tick(1000);

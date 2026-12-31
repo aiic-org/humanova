@@ -16,6 +16,7 @@ from src.ocr.validator import DocumentType, document_field_labels
 from src.rag.programmes import programme_citations
 
 PERSONAS = Path(__file__).resolve().parents[2] / "data" / "synthetic_personas.json"
+ReviewMode = Literal["local", "staff"]
 ReviewStatus = Literal[
     "PENDING_REVIEW", "NEEDS_INFO", "APPROVED_FOR_REFERRAL", "DEFERRED", "OVERRIDDEN_BY_OFFICER"
 ]
@@ -59,26 +60,67 @@ class AuditEvent(_Strict, frozen=True):
     previous_status: str | None = None
     new_status: str
     notes: str
+    applicant_message: str | None = None
 
 
-class CasePacket(_Strict):
+class ApplicantSummary(_Strict):
+    """Only the current decision and the message written for the applicant."""
+
+    case_id: str
+    review_mode: ReviewMode
+    review_status: ReviewStatus
+    updated_at_utc: str
+    applicant_message: str | None
+    programme_overrides: dict[str, ProgrammeStatus]
+
+
+class ApplicantUpdate(ApplicantSummary):
+    report: EligibilityReport
+    citations: dict[str, list[dict[str, Any]]]
+
+
+class _CaseHeader(_Strict):
     case_id: str
     is_synthetic: bool
     created_at_utc: str
     applicant_label: str
     district: str
+    review_status: ReviewStatus
+    priority_level: Priority
+    has_policy_contradiction: bool
+
+
+class CaseSummary(_CaseHeader):
+    """Only the fields used for triage, without the evidence or decision history."""
+
+    failed_documents: list[DocumentType]
+    rule_triggers: list[str]
+
+
+class StaleDecision(Exception):
+    """The reviewed audit event no longer matches the case history."""
+
+
+class CasePacket(_CaseHeader):
     disability_type: str | None
     eligibility_report: EligibilityReport
     ocr_checks: list[dict]
     policy_citations: list[dict]
-    review_status: ReviewStatus
-    priority_level: Priority
     review_triggers: list[str]
-    has_policy_contradiction: bool
     accommodations_requested: list[str]
     officer_override_notes: str | None = None
     programme_overrides: dict[str, ProgrammeStatus] = Field(default_factory=dict)
     audit_log: list[AuditEvent]
+
+    def require_current(self, expected_event_id: str | None) -> None:
+        if expected_event_id is not None and expected_event_id != self.audit_log[-1].event_id:
+            raise StaleDecision
+
+
+def _sort_for_review(cases: list[CasePacket] | list[CaseSummary]) -> None:
+    # Stable sorting keeps the newest submission first within each priority.
+    cases.sort(key=lambda item: item.created_at_utc, reverse=True)
+    cases.sort(key=lambda item: _PRIORITY_ORDER[item.priority_level])
 
 
 class _CheckSummary(_Strict):
@@ -142,11 +184,13 @@ class OfficerDecisionRequest(_Strict):
     action: Literal["APPROVE_FOR_REFERRAL", "REQUEST_MORE_INFO", "OVERRIDE_RULE_OUTCOME", "DEFER"]
     actor_role: Literal["caseworker", "ngo_advocate"]
     officer_note: str = Field(min_length=5, max_length=1000)
+    expected_event_id: str | None = Field(default=None, min_length=1, max_length=80)
     override_programme_code: Literal["DAGA", "DAGM", "PAG", "TATT"] | None = None
     override_status: ProgrammeStatus | None = None
     accommodation_notes: str | None = Field(default=None, max_length=500)
+    applicant_message: str | None = Field(default=None, max_length=500)
 
-    @field_validator("officer_note", "accommodation_notes")
+    @field_validator("officer_note", "accommodation_notes", "applicant_message")
     @classmethod
     def no_contact_details(cls, value: str | None) -> str | None:
         if value and re.search(r"@|https?://|(?:\d[\s().+-]*){6,}", value, flags=re.I):
@@ -231,16 +275,53 @@ class CaseworkerQueueStore:
                 and (has_contradiction is None or item.has_policy_contradiction == has_contradiction)
                 and (district is None or item.district.casefold() == district.strip().casefold())
             ]
-        packets.sort(key=lambda item: item.created_at_utc, reverse=True)
-        return sorted(packets, key=lambda item: _PRIORITY_ORDER[item.priority_level])
+        _sort_for_review(packets)
+        return packets
+
+    def list_summaries(self) -> list[CaseSummary]:
+        with self._lock:
+            summaries = [
+                CaseSummary(
+                    case_id=item.case_id, is_synthetic=item.is_synthetic,
+                    created_at_utc=item.created_at_utc, applicant_label=item.applicant_label,
+                    district=item.district, review_status=item.review_status,
+                    priority_level=item.priority_level,
+                    has_policy_contradiction=item.has_policy_contradiction,
+                    failed_documents=[check["document_type"] for check in item.ocr_checks
+                                      if not check["is_acceptable"]],
+                    rule_triggers=item.eligibility_report.review_triggers,
+                )
+                for item in self._packets.values()
+            ]
+        _sort_for_review(summaries)
+        return summaries
 
     def get_case(self, case_id: str) -> CasePacket:
         with self._lock:
             return self._packets[case_id].model_copy(deep=True)
 
+    def applicant_update(self, case_id: str, *, mode: ReviewMode,
+                         summary: bool = False) -> ApplicantUpdate | ApplicantSummary:
+        # Build an allowlisted snapshot. Never copy the audit log into an applicant response.
+        with self._lock:
+            packet = self._packets[case_id]
+            if packet.is_synthetic:
+                raise KeyError(case_id)
+            latest = packet.audit_log[-1]
+            current = ApplicantSummary(
+                case_id=case_id, review_mode=mode, review_status=packet.review_status,
+                updated_at_utc=latest.timestamp_utc, applicant_message=latest.applicant_message,
+                programme_overrides=packet.programme_overrides,
+            )
+            if summary:
+                return current
+            report = packet.eligibility_report.model_copy(deep=True)
+        return ApplicantUpdate(**current.model_dump(), report=report, citations=programme_citations(report))
+
     def record_decision(self, case_id: str, req: OfficerDecisionRequest) -> CasePacket:
         with self._lock:
             packet = self._packets[case_id]
+            packet.require_current(req.expected_event_id)
             status = _ACTIONS[req.action]
             notes = req.officer_note
             if req.override_programme_code and req.override_status:
@@ -257,6 +338,7 @@ class CaseworkerQueueStore:
                 event_id=f"{case_id}-{len(packet.audit_log) + 1:03}", timestamp_utc=_utc_now(),
                 case_id=case_id, actor_role=req.actor_role, action=req.action,
                 previous_status=packet.review_status, new_status=status, notes=notes,
+                applicant_message=req.applicant_message or None,
             ))
             packet.review_status = status
             return packet.model_copy(deep=True)

@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Only public, unparameterized shell URLs are eligible for offline storage.
 const PREFIX = "humanova-shell-";
-const VERSION = PREFIX + "v11";
+const VERSION = PREFIX + "v27";
 const SHELL = new Set([
   "/",
   "/static/index.html",
   "/static/styles.css",
   "/static/app.js",
+  "/static/action-plan.js",
+  "/static/applicant-review.js",
+  "/static/review-page.js",
+  "/static/easy-read.js",
+  "/static/programme-details.js",
   "/static/answers.js",
   "/static/camera.js",
   "/static/framing.js",
@@ -15,6 +20,7 @@ const SHELL = new Set([
   "/static/icon.svg",
   "/static/coast.svg",
   "/static/voice.js",
+  "/static/voice-check.js",
 ].map(path => new URL(path, self.location.origin).href));
 
 self.addEventListener("install", event => {

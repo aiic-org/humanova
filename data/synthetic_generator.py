@@ -45,7 +45,7 @@ def generate_personas() -> list[dict]:
             "accommodations_requested": list(access),
         })
 
-    add("Adult grant form review", "Princes Town", 25, 4, 6000, "visual",
+    add("Adult grant and device support", "Princes Town", 25, 4, 6000, "visual",
         access=["Large print"])
     add("Adult grant application", "San Fernando", 45, 22, 10000, "physical",
         access=["Step-free access"])

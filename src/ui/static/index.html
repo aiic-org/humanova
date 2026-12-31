@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="referrer" content="no-referrer">
-  <title>Eligibility check | Humanova</title>
+  <title>Find help | Humanova</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/static/manifest.json">
   <link rel="stylesheet" href="/static/styles.css">
@@ -27,15 +27,112 @@
     <symbol id="child" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="m3 8 6 4v3l-3 6m15-13-6 4v3l3 6m-9-7h6"/></symbol>
     <symbol id="house" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9m-17-2v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M12 17.5 9 14a2 2 0 0 1 3-2.6 2 2 0 0 1 3 2.6Z"/></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 13.5h2"/></symbol>
-    <symbol id="warning" viewBox="0 0 24 24"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 3v.1"/></symbol>
+    <!-- Easy Read pictures share the text colour in high contrast. -->
+    <symbol id="easy-birthday" viewBox="0 0 48 48">
+      <path d="M13 22v-9m11 9V13m11 9v-9M3 42h42"/>
+      <path fill="var(--gold)" d="M10 8q0-2 3-6 6 8 0 9a3 3 0 0 1-3-3Zm11 0q0-2 3-6 6 8 0 9a3 3 0 0 1-3-3Zm11 0q0-2 3-6 6 8 0 9a3 3 0 0 1-3-3Z"/>
+      <rect x="6" y="20" width="36" height="22" rx="3" fill="var(--gold)"/>
+      <path fill="var(--rose)" d="M6 28v-5q0-4 4-4h28q4 0 4 4v5q-4 7-9 0-4 7-9 0-5 7-9 0-5 7-9 0Z"/>
+      <path d="M7 36h34"/>
+    </symbol>
+    <symbol id="easy-id-card" viewBox="0 0 48 48">
+      <rect x="3" y="8" width="42" height="32" rx="4" fill="var(--mint)"/>
+      <circle cx="15" cy="22" r="5" fill="var(--gold)"/>
+      <path fill="var(--paper-white)" d="M7 34a8 7 0 0 1 16 0Z"/>
+      <path d="M28 18h11m-11 7h11m-11 7h6"/>
+    </symbol>
+    <symbol id="easy-home" viewBox="0 0 48 48">
+      <path fill="var(--gold)" d="M8 20h32v22H8z"/>
+      <path fill="var(--rose)" d="M2 21 24 4l22 17-4 5-18-14-18 14Z"/>
+      <path fill="var(--paper-white)" d="M14 42V28h9v14m5-15h7v7h-7z"/>
+      <path d="M4 42h40"/>
+    </symbol>
+    <symbol id="easy-travel" viewBox="0 0 48 48">
+      <path d="M4 40h40M7 34l4-2"/>
+      <path fill="var(--mint)" d="m5 21 4-2 9 4 7-6-12-8 5-3 15 6 5-4q5-3 7 0t-2 7l-8 6-2 16-5 2-2-13-9 5-6 1Z"/>
+    </symbol>
+    <symbol id="easy-hospital" viewBox="0 0 48 48">
+      <path d="M3 42h42M5 42V21h38v21" fill="var(--mint)"/>
+      <path d="M12 42V6h24v36" fill="var(--paper-white)"/>
+      <path fill="var(--rose)" d="M21 12h6v5h5v6h-5v5h-6v-5h-5v-6h5Z"/>
+      <path fill="var(--gold)" d="M19 42V33h10v9"/>
+    </symbol>
+    <symbol id="easy-access" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="var(--mint)"/>
+      <circle cx="24" cy="13" r="4" fill="var(--gold)"/>
+      <path stroke-width="4" d="m11 20 13 3 13-3M24 23v5m-7 9 7-9 7 9"/>
+    </symbol>
+    <symbol id="easy-calendar" viewBox="0 0 48 48">
+      <rect x="5" y="8" width="38" height="35" rx="4" fill="var(--paper-white)"/>
+      <path fill="var(--rose)" d="M5 18v-6q0-4 4-4h30q4 0 4 4v6Z"/>
+      <path d="M15 4v8m18-8v8M12 25h3m7 0h3m7 0h3M12 34h3m7 0h3"/>
+      <circle cx="34" cy="34" r="4" fill="var(--gold)"/>
+    </symbol>
+    <symbol id="easy-report" viewBox="0 0 48 48">
+      <path fill="var(--paper-white)" d="M8 4h23l9 9v31H8Z"/>
+      <path fill="var(--mint)" d="M31 4v10h9"/>
+      <path fill="var(--rose)" d="M18 11h5v5h5v5h-5v5h-5v-5h-5v-5h5Z"/>
+      <path d="M14 32h20m-20 6h14"/>
+    </symbol>
+    <symbol id="easy-money" viewBox="0 0 48 48">
+      <path d="m5 15 32-11 6 20" fill="var(--mint)"/>
+      <rect x="3" y="14" width="38" height="23" rx="2" fill="var(--mint)"/>
+      <circle cx="21" cy="25" r="6" fill="var(--paper-white)"/>
+      <path d="M9 23v5m24-5v5"/>
+      <circle cx="35" cy="34" r="10" fill="var(--gold)"/>
+      <path d="M38 30h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-4m3-10v12"/>
+    </symbol>
+    <symbol id="easy-adult" viewBox="0 0 48 48">
+      <circle cx="24" cy="15" r="10" fill="var(--gold)"/>
+      <path fill="var(--mint)" d="M7 43a17 16 0 0 1 34 0Z"/>
+      <path d="m18 29 6 7 6-7"/>
+    </symbol>
+    <symbol id="easy-people" viewBox="0 0 48 48">
+      <circle cx="13" cy="15" r="7" fill="var(--gold)"/>
+      <circle cx="35" cy="15" r="7" fill="var(--gold)"/>
+      <path d="M3 39v-5a10 10 0 0 1 20 0v5Zm22 0v-5a10 10 0 0 1 20 0v5Z" fill="var(--mint)"/>
+      <circle cx="24" cy="25" r="6" fill="var(--gold)"/>
+      <path d="M15 42a9 9 0 0 1 18 0Z" fill="var(--rose)"/>
+    </symbol>
+    <symbol id="easy-food" viewBox="0 0 48 48">
+      <rect x="9" y="5" width="12" height="28" rx="6" transform="rotate(-20 15 19)" fill="var(--gold)"/>
+      <path d="m8 15 6-2m-4 9 6-2M33 17q-1-7 6-10"/>
+      <path d="M33 16c-12-6-13 12-4 14h8c9-3 9-19-4-14Z" fill="var(--rose)"/>
+      <path d="M5 24h38l-4 18H9Z" fill="var(--mint)"/>
+      <path d="m15 30 1 6m8-6v6m9-6-1 6"/>
+    </symbol>
+    <symbol id="easy-care" viewBox="0 0 48 48">
+      <circle cx="15" cy="14" r="8" fill="var(--gold)"/>
+      <path d="M3 42v-5a12 12 0 0 1 24 0v5Z" fill="var(--mint)"/>
+      <circle cx="34" cy="26" r="6" fill="var(--gold)"/>
+      <path d="M24 42a10 9 0 0 1 20 0Z" fill="var(--rose)"/>
+      <path d="m35 16-6-6c-4-5 3-9 6-5 3-4 10 0 6 5Z" fill="var(--rose)"/>
+    </symbol>
+    <symbol id="easy-checklist" viewBox="0 0 48 48">
+      <rect x="7" y="6" width="34" height="38" rx="4" fill="var(--paper-white)"/>
+      <rect x="16" y="3" width="16" height="9" rx="3" fill="var(--gold)"/>
+      <path d="m13 19 2 2 5-5m-7 12 2 2 5-5m-7 12 2 2 5-5m5-15h10m-10 9h10m-10 9h10"/>
+    </symbol>
+    <symbol id="easy-mobile" viewBox="0 0 48 48">
+      <rect x="8" y="3" width="26" height="42" rx="5" fill="var(--mint)"/>
+      <path d="M9 11h24M9 36h24M18 7h6m-5 33h4"/>
+      <circle cx="34" cy="29" r="10" fill="var(--gold)"/>
+      <path d="M37 25h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-4m3-10v12"/>
+    </symbol>
+    <symbol id="easy-camera" viewBox="0 0 48 48">
+      <path d="M4 14h10l4-7h12l4 7h10v26H4Z" fill="var(--mint)"/>
+      <circle cx="24" cy="26" r="10" fill="var(--paper-white)"/>
+      <circle cx="24" cy="26" r="5" fill="var(--gold)"/>
+      <path d="M36 19h3"/>
+    </symbol>
   </svg>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#eligibility"><img src="/static/icon.svg" width="44" height="44" alt="">Humanova</a>
       <nav aria-label="Main">
-        <a href="#eligibility" aria-current="page"><svg aria-hidden="true"><use href="#clipboard"/></svg>Eligibility check</a>
-        <a href="#documents"><svg aria-hidden="true"><use href="#file"/></svg>Document check</a>
-        <a href="/caseworker"><svg aria-hidden="true"><use href="#user"/></svg>Caseworker Review Portal</a>
+        <a href="#eligibility" id="find-help" aria-current="page"><svg aria-hidden="true"><use href="#clipboard"/></svg>Find help</a>
+        <a id="my-review-link" hidden><svg aria-hidden="true"><use href="#clipboard"/></svg>My review</a>
+        <a href="#documents"><svg aria-hidden="true"><use href="#file"/></svg>Check a document</a>
       </nav>
       <div class="access-menu">
         <button id="access-toggle" aria-controls="access-panel" aria-expanded="false">
@@ -50,7 +147,7 @@
             </div>
           </fieldset>
           <button class="toggle" id="contrast-toggle" aria-pressed="false">High contrast</button>
-          <button class="toggle" id="easy-toggle" aria-pressed="false">Easy Read</button>
+          <p class="hint" id="access-status" role="status"></p>
           <p class="hint" id="voice-support"></p>
           <button class="secondary" id="access-close">Done</button>
         </section>
@@ -61,16 +158,45 @@
     <div class="hero">
       <div class="wrap">
         <div class="country"><svg aria-hidden="true" viewBox="0 0 50 30"><path fill="#dc172b" d="M0 0h50v30H0z"/><path fill="white" d="M0 0h13l37 30H37Z"/><path fill="#171923" d="M2.9 0h7.2l37 30h-7.2Z"/></svg>Trinidad &amp; Tobago</div>
-        <h1 id="title" tabindex="-1">Check your eligibility</h1>
-        <p id="intro">In five steps, Humanova helps you find grants and support for assistive devices.</p>
+        <h1 id="title" tabindex="-1">Find help</h1>
+        <p id="intro">Humanova checks if you could get a grant or help paying for a phone. There are five steps.</p>
       </div>
     </div>
     <noscript>Turn on JavaScript in your browser to use the two checks.</noscript>
     <div class="wrap">
-      <p id="offline" class="notice" role="status" hidden>You’re offline. You can fill in the form now. Reconnect to run a check. Closing or reloading this page clears your answers.</p>
+      <p id="offline" class="notice" role="status" hidden>You’re offline. You can fill in the form now. Reconnect to run a check.</p>
       <div class="layout">
         <div class="work-area">
           <section id="eligibility" class="card" aria-labelledby="step-title">
+            <div id="my-review" hidden>
+              <ol class="review-progress" id="progress" aria-label="Review progress" hidden>
+                <li>Results shared</li><li>Human review</li><li>Next steps</li>
+              </ol>
+              <div class="heading-row">
+                <h2 id="update-title" tabindex="-1" aria-describedby="review-message review-next">Checking your review…</h2>
+                <button class="listen" id="read-update" hidden><svg aria-hidden="true"><use href="#speaker"/></svg><span>Listen</span></button>
+              </div>
+              <p id="review-reference">Your reference is <strong id="reference"></strong></p>
+              <div id="review-content" hidden>
+                <section class="review-reply" aria-labelledby="reply-title" hidden>
+                  <h3 id="reply-title">Message from your reviewer</h3>
+                  <p id="review-message"></p>
+                </section>
+                <p id="review-next"></p>
+                <div id="changed-results"></div>
+                <div class="review-actions">
+                  <a id="open-case" class="primary" hidden><svg aria-hidden="true"><use href="#user"/></svg><span>Open for reviewer</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                  <button id="review-photo" class="secondary" hidden>Check a document</button>
+                  <button id="show-original" class="secondary" aria-controls="results" aria-expanded="false">View my original results</button>
+                </div>
+              </div>
+              <p class="error" role="alert" id="update-error"></p>
+              <div class="update-row">
+                <p id="update-time" class="hint"></p>
+                <button id="refresh-update" class="text-action">Check for updates</button>
+              </div>
+              <p id="update-feedback" role="status"></p>
+            </div>
             <form id="eligibility-form" method="post" autocomplete="off" novalidate>
               <div class="step-line">
                 <span id="step-count">Step 1 of 5</span>
@@ -80,27 +206,46 @@
                 <h2 id="step-title" tabindex="-1" aria-describedby="step-count">About you</h2>
                 <button type="button" class="listen" id="listen-step"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Listen</span></button>
               </div>
-              <p id="step-guide" data-easy="Choose Continue to go on. Choose Back to change an answer. On a keyboard, press Tab to move between questions and buttons. Each result has its own heading.">Choose Continue to go forward or Back to change an answer. On a keyboard, use Tab to move between controls. At the end, each programme heading includes your result.</p>
+              <div id="voice-panel" hidden>
+                <div class="voice-row">
+                  <button type="button" id="voice-check" aria-describedby="voice-tip">
+                    <svg aria-hidden="true"><use href="#mic"/></svg><span>Start voice check</span>
+                  </button>
+                  <strong id="voice-phase"></strong>
+                </div>
+                <p id="voice-tip" class="hint">Answer one question at a time without typing. You’ll hear your answers and results aloud. Your browser may process speech online.</p>
+                <p id="voice-feedback" role="status" aria-live="off"></p>
+                <p id="voice-question"></p>
+              </div>
+              <div id="step-guide">
+                <p>Choose Continue to go on. Choose Back to change an answer. On a keyboard, press Tab to move between questions and buttons. At the end, you’ll get a personal action plan and a result for each programme.</p>
+                <p id="voice-guide" class="hint"></p>
+              </div>
               <div id="steps"></div>
               <p role="alert" class="error" id="eligibility-error"></p>
               <div class="actions">
                 <button type="button" id="back" class="secondary" hidden><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back</button>
                 <button class="primary" id="next" aria-describedby="eligibility-error"><span>Continue</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
               </div>
+              <div class="draft">
+                <p class="hint" id="draft-hint" role="status">If you reload this tab, you can carry on where you stopped. Choose Clear answers before someone else uses this device.</p>
+                <button type="button" id="clear-answers" aria-describedby="draft-hint">Clear answers</button>
+              </div>
             </form>
             <div id="results" hidden>
+              <button class="text-action" id="return-update" hidden><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back to my review</button>
               <div class="heading-row">
-                <h2 id="result-title" tabindex="-1" aria-describedby="result-summary">Your results</h2>
+                <h2 id="result-title" tabindex="-1" aria-describedby="result-summary">Your personal action plan</h2>
                 <button class="listen" id="read-results"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Read results aloud</span></button>
               </div>
               <div id="decisions"></div>
               <section id="human-review" class="match" aria-labelledby="review-title">
-                <h3 id="review-title" data-easy="Ask a person to check">Request a human review</h3>
+                <h3 id="review-title" tabindex="-1" aria-describedby="review-hint">Ask a person to check</h3>
                 <form id="review-form" method="post" autocomplete="off">
                   <p id="review-hint"></p>
-                  <p id="review-details">The server uses your answers to prepare the summary. It keeps your results and visit choices in memory. Your photo and name stay out of the summary. No application goes to a government agency.</p>
+                  <p id="review-details">We use your answers to make a summary. It includes your results and visit choices. We leave out your form, name and photo. No application goes to the government.</p>
                   <div class="field">
-                    <label for="review-district">District for an office visit (optional)</label>
+                    <label for="review-district">Which district would you choose for an office visit? You can skip this.</label>
                     <select id="review-district" name="district">
                       <option>Not specified</option>
                       <option>Arima</option><option>Chaguanas</option><option>Couva</option>
@@ -111,10 +256,10 @@
                     </select>
                   </div>
                   <details>
-                    <summary data-easy="Help at your visit (optional)">Office visit accommodations (optional)</summary>
+                    <summary>Help at your visit (optional)</summary>
                     <fieldset class="field">
                       <legend>What would help you during your visit?</legend>
-                      <p class="hint" id="visit-hint">Choose all that apply.</p>
+                      <p class="hint" id="visit-hint">Tick each kind of help you need.</p>
                       <div class="choices grants" id="visit-options"></div>
                     </fieldset>
                   </details>
@@ -125,53 +270,61 @@
                     </label>
                     <p class="hint" id="check-hint"></p>
                   </div>
+                  <button type="button" class="text-action" id="add-document">Check a document first (optional)</button>
                   <div class="actions">
-                    <button id="send-review" class="primary" aria-describedby="review-hint review-details review-status">Send Pre-Assessment for Human Review</button>
+                    <button id="send-review" class="primary" aria-describedby="review-hint review-details review-status">Send my results for a person to check</button>
                   </div>
                 </form>
                 <div id="review-status" role="status" aria-live="polite" aria-atomic="true"></div>
-                <a id="open-case" hidden>Open this case in the review portal</a>
               </section>
-              <div class="actions">
+              <div class="actions" id="result-actions">
                 <button id="edit" class="secondary">Edit answers</button>
                 <button id="reset" class="primary">Start again</button>
               </div>
             </div>
           </section>
           <section id="documents" class="card" aria-labelledby="document-title" hidden>
+            <button class="text-action" id="return-from-document" hidden></button>
             <div class="heading-row">
               <h2 id="document-title" tabindex="-1">Document details</h2>
               <button class="listen" id="listen-doc"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Listen</span></button>
             </div>
             <form id="document-form" method="post" enctype="multipart/form-data" autocomplete="off" novalidate>
               <div class="field">
-                <label for="document-type">Document type</label>
+                <label for="document-type" class="prompt"><svg class="easy-picture" aria-hidden="true" focusable="false"><use href="#easy-checklist"/></svg><span>Which document do you want to check?</span></label>
                 <select id="document-type" name="document_type" aria-required="true" aria-describedby="type-error">
                   <option value="">Choose</option>
-                  <option value="medical_certificate">Medical certificate</option>
-                  <option value="birth_certificate">Birth certificate</option>
-                  <option value="national_id">National ID</option>
-                  <option value="bank_passbook">Bank passbook</option>
+                  <option value="medical_certificate" data-page="Show the page the doctor filled in. If the child’s report has 2 pages, use page 2.">Medical certificate</option>
+                  <option value="birth_certificate" data-page="Show the birth certificate with the name and date of birth.">Birth certificate</option>
+                  <option value="national_id" data-page="Show the registration number. Look on the back of newer T&amp;T cards.">National ID</option>
+                  <option value="bank_passbook" data-page="Show the account page. Include the name of the bank or credit union. Show who owns the account.">Bank passbook</option>
                 </select>
                 <p class="error" id="type-error"></p>
               </div>
               <div class="field">
                 <label>
-                  <span data-easy="Your document photo">Photo of the document</span>
-                  <input type="file" name="file" id="file-input" accept="image/jpeg,image/png,image/webp" aria-required="true" aria-describedby="file-hint document-error file-error">
+                  <span class="prompt"><svg class="easy-picture" aria-hidden="true" focusable="false"><use href="#easy-camera"/></svg><span>Your document photo</span></span>
+                  <input type="file" name="file" id="file-input" accept="image/jpeg,image/png,image/webp" aria-required="true" aria-describedby="page-hint file-hint photo-limits document-error file-error">
                 </label>
-                <p class="hint" id="file-hint">Choose a JPG, PNG or WebP image up to 16 megapixels and 10 MiB. Each side must be at least 500 pixels.</p>
+                <p class="hint" id="page-hint" aria-live="polite"></p>
+                <p class="hint" id="file-hint">Choose one clear photo. Show the whole page or card.</p>
+                <ul id="photo-limits">
+                  <li class="hint">Use a JPG, PNG or WebP file.</li>
+                  <li class="hint">The photo can be up to 16 megapixels. The file can be up to 10 MiB.</li>
+                  <li class="hint">For a National ID, the long side needs at least 500 pixels. The short side needs at least 400 pixels.</li>
+                  <li class="hint">For other documents, each side needs at least 500 pixels.</li>
+                </ul>
                 <p class="error" id="file-error"></p>
                 <div id="photo-confirmation" hidden>
                   <h3 id="photo-ready" tabindex="-1" aria-describedby="photo-next">Photo ready. Camera off.</h3>
-                  <p id="photo-next">Choose Check document to send it or use the camera again to retake it.</p>
+                  <p id="photo-next">Choose Check document to send the photo. You can take another photo first.</p>
                 </div>
                 <button type="button" class="secondary" id="open-camera" aria-haspopup="dialog" aria-describedby="camera-hint" hidden>Use guided camera</button>
-                <p class="hint" id="camera-hint">The guided camera gives directions and takes a photo when the page is steady.</p>
+                <p class="hint" id="camera-hint">The camera tells you where to move. Hold still and it takes the photo.</p>
               </div>
               <div class="field">
-                <label for="name-input" data-easy="Name on the document (optional)">Applicant’s name (optional)</label>
-                <p class="hint" id="name-hint">Enter the name as printed on the document to check whether we can read it in the photo.</p>
+                <label for="name-input" class="prompt"><svg class="easy-picture" aria-hidden="true" focusable="false"><use href="#easy-id-card"/></svg><span>Name on the document (optional)</span></label>
+                <p class="hint" id="name-hint">You can skip this. Or type the applicant’s name as it looks on the page. We check if the names match.</p>
                 <input id="name-input" type="text" name="expected_applicant_name" maxlength="160" aria-describedby="name-hint name-error" spellcheck="false" autocomplete="off">
                 <p class="error" id="name-error"></p>
               </div>
@@ -180,57 +333,82 @@
             </form>
             <div id="document-result" hidden>
               <div id="document-feedback"></div>
-              <div class="actions"><button class="primary" id="another">Check another document</button></div>
+              <div class="actions">
+                <button class="primary" id="after-document" hidden></button>
+                <button class="primary" id="another">Check another document</button>
+              </div>
             </div>
           </section>
           <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
         <aside aria-label="Guidance">
+          <section id="review-info" class="side-card" hidden>
+            <h2>About this review</h2>
+            <p id="review-access"></p>
+            <p>This is a guide. No application has been sent to the Local Board or TATT.</p>
+            <button class="secondary" id="finish-review">Start a new check</button>
+            <button class="text-action" id="clear-review" hidden>Clear this session</button>
+          </section>
           <section id="programmes" class="side-card">
-            <h2 data-easy="Help we check for">Programmes we check</h2>
+            <h2>Help we check for</h2>
             <details>
-              <summary><span class="badge adult"><svg aria-hidden="true"><use href="#user"/></svg></span>Adult Disability Assistance<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
-              <p>Monthly support for adults with a permanent disability that prevents them from earning a living.</p>
+              <summary><span class="badge adult"><svg aria-hidden="true"><use href="#user"/></svg></span><span>Disability grant for adults</span><svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>The Disability Assistance Grant (Adults) pays TT$2,000 a month. It is for people aged 18 or older whose disability lasts for life and stops them earning a living.</p>
+              <p>You must be a citizen or legal resident. You must have lived in T&amp;T for the last 3 years. You can spend up to 6 months away in total. Extra time for medical treatment may be allowed.</p>
+              <p>Your own income must be TT$12,000 a year or less. You need a report from a Government Medical Officer.</p>
             </details>
             <details>
-              <summary><span class="badge minor"><svg aria-hidden="true"><use href="#child"/></svg></span>Minor Disability Assistance<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
-              <p>A parent or guardian can apply for a child under 18 who has a severe or complete permanent disability.</p>
+              <summary><span class="badge minor"><svg aria-hidden="true"><use href="#child"/></svg></span><span>Disability grant for children</span><svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>A parent or legal guardian can apply for the Disability Assistance Grant (Minors). It pays TT$1,500 a month for a child under 18. The child must have a severe or complete disability that will last for life.</p>
+              <p>The child must be a citizen or legal resident and live in T&amp;T permanently. The adult applying must be at least 18 and a citizen or resident.</p>
+              <p>If the child gets more than TT$1,500 a month from another similar benefit, they cannot get this grant.</p>
             </details>
             <details>
               <summary><span class="badge public"><svg aria-hidden="true"><use href="#house"/></svg></span>Public Assistance Grant<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
-              <p>Help with living costs for households in need, including some people with disabilities and caregivers. A caseworker checks household finances.</p>
+              <p>This grant helps with costs like food and rent. It can help people with disabilities and caregivers who look after a child with a disability.</p>
+              <p>A caseworker checks if your household has enough money for basic needs. This check is called a Means Test.</p>
+              <p>The monthly amount depends on how many people live in your home.</p>
+              <ul>
+                <li>1 person gets TT$1,300.</li>
+                <li>2 people share TT$1,550.</li>
+                <li>3 people share TT$1,750.</li>
+                <li>4 or more people share TT$1,900.</li>
+              </ul>
             </details>
             <details>
-              <summary><span class="badge device"><svg aria-hidden="true"><use href="#phone"/></svg></span>TATT Device Subsidy<svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
-              <p>Up to TT$900 towards an approved mobile device. We check both routes automatically. TATT must confirm you receive a qualifying grant.</p>
+              <summary><span class="badge device"><svg aria-hidden="true"><use href="#phone"/></svg></span><span>Help from TATT to buy a phone</span><svg class="chevron" aria-hidden="true"><use href="#down"/></svg></summary>
+              <p>The TATT Assistive Mobile Device Subsidy pays up to TT$900 towards an approved phone. You pay the rest. We check both options automatically.</p>
+              <p><strong>Option 1.</strong> You get a Disability Assistance Grant. TATT accepts any disability. You do not need another doctor’s report.</p>
+              <p><strong>Option 2.</strong> You have a sight or hearing disability and get another benefit TATT accepts. You need a doctor’s report. TATT accepts Public Assistance, the NIB Invalidity Grant, the Food Support Card or the Senior Citizens’ Pension.</p>
+              <p>For both options, TATT must check that you get the benefit. If you used this help before, you must wait 4 years before you apply again.</p>
             </details>
           </section>
           <section id="tips" class="side-card" hidden>
             <h2>Tips for a clear photo</h2>
             <ul>
-              <li>Put a light-coloured page on a plain, dark surface in good light.</li>
+              <li>Use a bright room. Put the light page on a dark, plain table.</li>
               <li>Feel for the edges of the paper to find its centre.</li>
-              <li>Hold the camera flat above the centre. Start at arm’s length and keep your fingers off the lens.</li>
+              <li>Hold the camera flat over the middle. Start an arm’s length away. Keep your fingers off the lens.</li>
             </ul>
-            <p>The check looks for printed words. An officer still needs to verify signatures and the document itself.</p>
+            <p>We look for printed words. An officer still needs to check the document and signatures.</p>
           </section>
           <section class="privacy">
             <svg aria-hidden="true"><use href="#shield"/></svg>
             <div>
-              <h2 data-easy="Your information">Your privacy matters</h2>
-              <p id="privacy-text">The server checks your answers without saving the form. You choose whether to share a summary for review.</p>
+              <h2>Your information</h2>
+              <p id="privacy-text">This tab keeps your answers. Our server checks them without saving the form. You choose whether to send a summary for review.</p>
             </div>
           </section>
         </aside>
       </div>
     </div>
   </main>
-  <footer><div class="wrap">Humanova is an independent guide. The relevant agency makes the final decision.</div></footer>
+  <footer><div class="wrap">Humanova is an independent guide. The Local Board or TATT decides if you can get help.</div></footer>
   <dialog id="camera-dialog" aria-labelledby="camera-title" aria-describedby="camera-setup">
     <h2 id="camera-title" tabindex="-1" autofocus>Guided camera</h2>
     <div id="camera-setup">
-      <p>Place the document on a plain, dark surface in good light. Feel for the centre. Hold the phone flat above it at arm’s length, with the top of the phone pointing away from you.</p>
-      <p id="camera-note">Allow camera access to get directions. Hold still for automatic capture or choose <strong>Take photo now</strong>. The photo stays on your device until you select <strong>Check document</strong>.</p>
+      <p>Put the page on a plain, dark table in good light. Feel for the middle. Hold your phone flat above it at arm’s length. Point the top of your phone away from you.</p>
+      <p id="camera-note">Let the camera turn on to get directions. Hold still for the photo or choose <strong>Take photo now</strong>. The photo stays on your device until you select <strong>Check document</strong>.</p>
     </div>
     <video id="camera-view" muted playsinline aria-hidden="true" hidden></video>
     <div id="camera-direction" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -238,7 +416,7 @@
       <input type="checkbox" id="camera-speech" aria-describedby="camera-speech-hint" checked>
       Speak directions aloud
     </label>
-    <p class="hint" id="camera-speech-hint">Turn this off to hear directions through your screen reader alone.</p>
+    <p class="hint" id="camera-speech-hint">Turn this off to use just your screen reader.</p>
     <div class="actions">
       <button type="button" class="secondary" id="cancel-camera">Cancel</button>
       <button type="button" class="primary" id="start-camera">Start camera</button>

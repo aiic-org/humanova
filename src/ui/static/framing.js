@@ -1,4 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
+// Check the dimensions of the saved frame, including the camera's size cap.
+export function captureSize(width, height, documentType) {
+  const scale = Math.min(1, 3200 / Math.max(width, height));
+  const w = Math.round(width * scale);
+  const h = Math.round(height * scale);
+  const minShort = documentType === "national_id" ? 400 : 500;
+  if (Math.min(w, h) < minShort || Math.max(w, h) < 500) return null;
+  return {width: w, height: h};
+}
+
 // Estimate the bounds of a light page on a dark surface in a small camera
 // preview. No text recognition or frame history is needed for positioning.
 export function inspectPage({data, width, height}) {

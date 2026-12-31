@@ -56,7 +56,7 @@ def test_navigator_and_root_scoped_worker(client):
         assert client.get(f"/static/{asset}").status_code == 200
 
 
-def test_evaluation_cites_both_sides_of_the_form_conflict_and_tatt(client, profile):
+def test_evaluation_cites_current_adult_grant_and_tatt_guidance(client, profile):
     response = client.post("/api/evaluate", json=profile)
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
@@ -65,18 +65,17 @@ def test_evaluation_cites_both_sides_of_the_form_conflict_and_tatt(client, profi
     decisions = {item["programme_code"]: item for item in report["decisions"]}
     assert report["requires_caseworker_review"] is True
     assert decisions["DAGA"]["status"] == decisions["TATT"]["status"] == "ELIGIBLE"
-    alerts = " ".join(decisions["DAGA"]["policy_contradiction_alerts"])
-    assert "18+" in alerts and "40+" in alerts
+    assert decisions["DAGA"]["policy_contradiction_alerts"] == []
     citations = payload["citations"]
-    assert {source["id"] for source in citations["DAGA"]} == {
-        "msdfs-adult-disability-assistance", "msdfs-adult-form-discrepancy",
-    }
+    assert [source["id"] for source in citations["DAGA"]] == ["msdfs-adult-disability-assistance"]
+    adult_guidance = citations["DAGA"][0]["content"]
+    assert "18 or older" in adult_guidance and "3 years" in adult_guidance
     assert citations["TATT"][0]["id"] == "tatt-assistive-mobile-device"
     assert citations["TATT"][0]["url"].startswith("https://tatt.org.tt/")
     assert not citations["PAG"] and not citations["DAGM"]
 
 
-def test_conditional_programmes_have_sources_without_irrelevant_adult_warning(client, profile):
+def test_conditional_programmes_have_sources_without_irrelevant_adult_citation(client, profile):
     profile.update(age=10, household_income_inadequate=True,
                    has_gmo_or_paediatric_certification=False)
     response = client.post("/api/evaluate", json=profile)

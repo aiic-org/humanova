@@ -40,15 +40,14 @@ def decisions(report: EligibilityReport) -> dict[str, ProgrammeDecision]:
     return {item.programme_code: item for item in report.decisions}
 
 
-def test_young_adult_gets_preliminary_daga_and_tatt_with_form_warnings() -> None:
+def test_young_adult_gets_preliminary_daga_and_tatt_without_form_warnings() -> None:
     report = evaluate_eligibility(applicant())
     result = decisions(report)
     assert result["DAGA"].status == "ELIGIBLE"
     assert result["DAGA"].monthly_or_one_time_benefit_ttd == 2000
-    alerts = " ".join(result["DAGA"].policy_contradiction_alerts)
-    assert "18+" in alerts and "40+" in alerts
-    assert "3 years" in alerts and "20 years" in alerts
+    assert result["DAGA"].policy_contradiction_alerts == []
     assert report.requires_caseworker_review
+    assert any("GMO" in trigger for trigger in report.review_triggers)
     assert result["TATT"].status == "ELIGIBLE"
     assert result["TATT"].monthly_or_one_time_benefit_ttd == 900
     assert not result["TATT"].missing_requirements
@@ -56,11 +55,11 @@ def test_young_adult_gets_preliminary_daga_and_tatt_with_form_warnings() -> None
     assert any("actual grant receipt" in reason for reason in result["TATT"].reasons)
 
 
-def test_older_adult_with_long_residency_has_no_form_discrepancy() -> None:
-    report = evaluate_eligibility(applicant(age=45, years_residing_in_tt=22))
-    adult = decisions(report)["DAGA"]
-    assert adult.status == "ELIGIBLE"
-    assert adult.policy_contradiction_alerts == []
+def test_short_residence_alone_does_not_trigger_manual_review() -> None:
+    report = evaluate_eligibility(applicant(years_residing_in_tt=2.99))
+    assert decisions(report)["DAGA"].status == "INELIGIBLE"
+    assert not report.requires_caseworker_review
+    assert report.review_triggers == []
 
 
 def test_child_gets_minor_rate_and_tatt_referral_with_guardian_review() -> None:
@@ -130,13 +129,21 @@ def test_three_person_caregiver_household_requires_official_means_review() -> No
     ],
 )
 def test_adult_boundaries(changes: dict, expected: str) -> None:
-    assert decisions(evaluate_eligibility(applicant(**changes)))["DAGA"].status == expected
+    adult = decisions(evaluate_eligibility(applicant(**changes)))["DAGA"]
+    assert adult.status == expected
+    assert adult.policy_contradiction_alerts == []
 
 
-@pytest.mark.parametrize("age, years, alert_count", [(39, 22, 1), (40, 19.99, 1), (40, 20, 0)])
-def test_form_warning_boundaries(age: int, years: float, alert_count: int) -> None:
+@pytest.mark.parametrize("age, years", [(18, 3), (39, 22), (40, 19.99), (45, 22)])
+def test_adult_age_and_residence_guidance_and_review(age: int, years: float) -> None:
     report = evaluate_eligibility(applicant(age=age, years_residing_in_tt=years))
-    assert len(decisions(report)["DAGA"].policy_contradiction_alerts) == alert_count
+    adult = decisions(report)["DAGA"]
+    assert adult.status == "ELIGIBLE"
+    assert "18 or older" in adult.reasons[0] and "3 years" in adult.reasons[0]
+    assert adult.policy_contradiction_alerts == []
+    assert len(report.review_triggers) == 2
+    assert any("GMO" in trigger for trigger in report.review_triggers)
+    assert any("TATT Option 1" in trigger for trigger in report.review_triggers)
 
 
 @pytest.mark.parametrize("age, status", [(0, "ELIGIBLE"), (17, "ELIGIBLE"), (18, "INELIGIBLE")])

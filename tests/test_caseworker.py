@@ -8,33 +8,53 @@ from pydantic import ValidationError
 import pytest
 
 from src.caseworker.dashboard import (
-    PERSONAS, CaseworkerQueueStore, CreateCaseRequest, OfficerDecisionRequest,
+    PERSONAS, CasePacket, CaseworkerQueueStore, CreateCaseRequest, OfficerDecisionRequest,
+    StaleDecision,
 )
 
 
 @pytest.fixture
 def intake():
-    # The sixth scenario has no conflict or review trigger before a document fails.
+    # The sixth scenario has no review trigger before a document fails.
     row = json.loads(PERSONAS.read_text(encoding="utf-8"))[5]
     return {"district": row["district"], "profile": row["profile"]}
 
 
-def test_seeded_queue_orders_conflicts_before_medical_reviews_and_standard_cases():
+def test_seeded_queue_orders_failed_documents_before_other_reviews_and_standard_cases():
     queue = CaseworkerQueueStore()
     cases = queue.list_cases()
     assert len(cases) == 10
     assert all(c.is_synthetic and c.review_status == "PENDING_REVIEW" for c in cases)
     assert all(c.policy_citations and c.audit_log[0].actor_role == "system" for c in cases)
     assert all(c.disability_type for c in cases)
-    assert [c.priority_level for c in cases] == ["HIGH"] * 4 + ["MEDIUM"] * 5 + ["STANDARD"]
-    assert queue.list_cases(has_contradiction=True) == cases[:4]
-    assert [c.case_id for c in cases[:4]] == [
-        "SYNTH-CASE-010", "SYNTH-CASE-009", "SYNTH-CASE-005", "SYNTH-CASE-001",
+    assert [c.priority_level for c in cases] == ["HIGH"] + ["MEDIUM"] * 8 + ["STANDARD"]
+    assert queue.list_cases(has_contradiction=True) == []
+    assert [c.case_id for c in cases] == [
+        f"SYNTH-CASE-{i:03}" for i in (10, 9, 8, 7, 5, 4, 3, 2, 1, 6)
     ]
-    assert cases[4].case_id == "SYNTH-CASE-008"
-    assert any("certification" in reason for reason in cases[4].review_triggers)
+    assert any("passbook" in reason for reason in cases[0].review_triggers)
+    assert any("certification" in reason for reason in cases[2].review_triggers)
     assert queue.list_cases(status="PENDING_REVIEW", has_contradiction=False,
-                            district="port of spain") == [cases[-1]]
+                            district="port of spain") == [cases[0], cases[-1]]
+
+
+def test_queue_summaries_are_independent_and_skip_full_packet_copies(monkeypatch):
+    queue = CaseworkerQueueStore()
+    packets = queue.list_cases()
+
+    def unexpected_copy(*args, **kwargs):
+        pytest.fail("Queue refresh copied a full case packet")
+
+    monkeypatch.setattr(CasePacket, "model_copy", unexpected_copy)
+    summaries = queue.list_summaries()
+    assert [row.case_id for row in summaries] == [case.case_id for case in packets]
+    assert summaries[0].failed_documents == ["bank_passbook"]
+    assert all(row.rule_triggers == case.eligibility_report.review_triggers
+               for row, case in zip(summaries, packets))
+    summaries[0].rule_triggers.clear()
+    summaries[0].failed_documents.clear()
+    fresh = queue.list_summaries()[0]
+    assert fresh.rule_triggers and fresh.failed_documents == ["bank_passbook"]
 
 
 @pytest.mark.parametrize("claimed_synthetic", [False, True])
@@ -90,6 +110,8 @@ def test_intake_rejects_unsupported_fields_and_untrusted_flags(intake, invalid):
 @pytest.mark.parametrize("invalid", [
     {"officer_note": "   wait   "}, {"officer_note": "     "}, {"actor_role": "system"},
     {"officer_note": "Contact test@example.invalid"}, {"accommodation_notes": "ID 00000000"},
+    {"applicant_message": "Contact test@example.invalid"}, {"applicant_message": "ID 00000000"},
+    {"applicant_message": "https://example.invalid"}, {"applicant_message": "x" * 501},
     {"action": "OVERRIDE_RULE_OUTCOME", "override_programme_code": "DAGA"},
     {"action": "OVERRIDE_RULE_OUTCOME", "override_status": "ELIGIBLE"},
     {"override_programme_code": "TATT", "override_status": "INELIGIBLE"},
@@ -99,6 +121,35 @@ def test_decision_requires_a_human_rationale_and_consistent_override_fields(inva
         OfficerDecisionRequest.model_validate({
             "action": "DEFER", "actor_role": "caseworker", "officer_note": "Check", **invalid,
         })
+
+
+def test_applicant_updates_use_separate_messages_and_independent_snapshots(intake, monkeypatch):
+    queue = CaseworkerQueueStore(seed=False)
+    case = queue.create_case(CreateCaseRequest(**intake))
+    changed = queue.record_decision(case.case_id, OfficerDecisionRequest(
+        actor_role="caseworker", action="OVERRIDE_RULE_OUTCOME", officer_note="Internal verification.",
+        applicant_message="  Please bring the updated certificate.  ",
+        override_programme_code="DAGA", override_status="CONDITIONALLY_ELIGIBLE",
+    ))
+    event = changed.audit_log[-1]
+    assert event.applicant_message == "Please bring the updated certificate."
+    assert event.applicant_message not in event.notes
+    with pytest.raises(ValidationError):
+        event.applicant_message = "Edited"
+    full = queue.applicant_update(case.case_id, mode="staff")
+    assert full.applicant_message == event.applicant_message
+    full.report.decisions.clear()
+    full.programme_overrides.clear()
+    assert queue.get_case(case.case_id) == changed
+
+    def unexpected_retrieval(*args, **kwargs):
+        pytest.fail("A status refresh should not retrieve programme sources")
+
+    monkeypatch.setattr("src.caseworker.dashboard.programme_citations", unexpected_retrieval)
+    summary = queue.applicant_update(case.case_id, mode="staff", summary=True)
+    assert summary.programme_overrides == changed.programme_overrides
+    summary.programme_overrides.clear()
+    assert queue.get_case(case.case_id) == changed
 
 
 def test_successive_overrides_preserve_engine_verdict_and_immutable_audit_entries():
@@ -113,7 +164,7 @@ def test_successive_overrides_preserve_engine_verdict_and_immutable_audit_entrie
             override_programme_code="DAGA", override_status=status,
         ))
 
-    first = override("CONDITIONALLY_ELIGIBLE", "Clarify 18+ vs 40+ with the Local Board.")
+    first = override("CONDITIONALLY_ELIGIBLE", "Verify the medical report with the Local Board.")
     second = override("ELIGIBLE", "Reviewed the clarification.")
     assert first.review_status == second.review_status == "OVERRIDDEN_BY_OFFICER"
     assert first.eligibility_report == second.eligibility_report == original.eligibility_report
@@ -122,7 +173,7 @@ def test_successive_overrides_preserve_engine_verdict_and_immutable_audit_entrie
     assert second.officer_override_notes == "Reviewed the clarification."
     assert len(second.audit_log) == 3
     assert second.audit_log[:-1] == first.audit_log
-    assert "18+ vs 40+" in first.audit_log[-1].notes
+    assert "Verify the medical report" in first.audit_log[-1].notes
     assert "CONDITIONALLY_ELIGIBLE" in second.audit_log[-1].notes
     with pytest.raises(ValidationError):
         first.audit_log[-1].notes = "Changed"
@@ -130,6 +181,27 @@ def test_successive_overrides_preserve_engine_verdict_and_immutable_audit_entrie
     second.eligibility_report.decisions.clear()
     saved = queue.get_case(original.case_id)
     assert len(saved.audit_log) == 3 and saved.eligibility_report == original.eligibility_report
+
+
+def test_only_one_concurrent_decision_can_use_the_same_audit_event(intake):
+    queue = CaseworkerQueueStore(seed=False)
+    case = queue.create_case(CreateCaseRequest(**intake))
+    decision = OfficerDecisionRequest(
+        actor_role="caseworker", action="DEFER", officer_note="Pending evidence.",
+        expected_event_id=case.audit_log[-1].event_id,
+    )
+
+    def submit():
+        try:
+            return queue.record_decision(case.case_id, decision)
+        except StaleDecision:
+            return None
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(submit) for _ in range(4)]
+    saved = queue.get_case(case.case_id)
+    assert len(saved.audit_log) == 2
+    assert [f.result() for f in futures].count(saved) == 1
 
 
 def test_parallel_intakes_and_decisions_never_lose_an_event(intake):

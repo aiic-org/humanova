@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {createGuide} from "./framing.js";
+import {captureSize, createGuide} from "./framing.js";
 import {supportsSpeech} from "./voice.js";
 
 const cues = {
@@ -89,13 +89,18 @@ export function setupCamera({say, stopAudio, announce}) {
     start.focus();
   }
 
+  function frameSize() {
+    return captureSize(video.videoWidth, video.videoHeight, get("document-type").value);
+  }
+
   function capture() {
     if (!session || take.hidden) return;
     const current = session;
+    const size = frameSize();
+    if (!size) return fail("Camera resolution is too low.");
     const photo = document.createElement("canvas");
-    const scale = Math.min(1, 3200 / Math.max(video.videoWidth, video.videoHeight));
-    photo.width = Math.round(video.videoWidth * scale);
-    photo.height = Math.round(video.videoHeight * scale);
+    photo.width = size.width;
+    photo.height = size.height;
     try {
       photo.getContext("2d").drawImage(video, 0, 0, photo.width, photo.height);
       stopStream();
@@ -192,7 +197,7 @@ export function setupCamera({say, stopAudio, announce}) {
       await video.play();
       if (session !== current) return;
       clearTimeout(current.starting);
-      if (Math.min(video.videoWidth, video.videoHeight) < 500) return fail("Camera resolution is too low.");
+      if (!frameSize()) return fail("Camera resolution is too low.");
       get("camera-setup").hidden = true;
       take.hidden = false;
       guide("Aim at the centre.");

@@ -47,6 +47,7 @@ def test_ten_synthetic_personas_exercise_the_required_programme_branches():
                             "ocr_checks", "accommodations_requested"}
         report = evaluate_eligibility(ApplicantProfile.model_validate(row["profile"]))
         decisions[i] = {item.programme_code: item for item in report.decisions}
+        assert decisions[i]["DAGA"].policy_contradiction_alerts == []
         if i in (7, 10):
             assert any("Means Test" in trigger for trigger in report.review_triggers)
         if i in (1, 3):
@@ -55,7 +56,6 @@ def test_ten_synthetic_personas_exercise_the_required_programme_branches():
 
     for i in (1, 2, 9):
         assert decisions[i]["DAGA"].status == "ELIGIBLE"
-        assert bool(decisions[i]["DAGA"].policy_contradiction_alerts) == (i != 2)
     assert decisions[3]["DAGM"].status == "ELIGIBLE"
     assert decisions[3]["DAGM"].monthly_or_one_time_benefit_ttd == 1500
     assert decisions[4]["TATT"].status == "CONDITIONALLY_ELIGIBLE"

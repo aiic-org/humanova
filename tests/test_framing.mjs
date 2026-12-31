@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import test from "node:test";
-import {createGuide, inspectPage} from "../src/ui/static/framing.js";
+import {captureSize, createGuide, inspectPage} from "../src/ui/static/framing.js";
+
+test("camera accepts compact IDs in either orientation and keeps the document minimum", () => {
+  for (const [width, height] of [[696, 463], [463, 696], [400, 500], [500, 400]]) {
+    assert.deepEqual(captureSize(width, height, "national_id"), {width, height});
+    for (const kind of ["birth_certificate", "medical_certificate", "bank_passbook"]) {
+      assert.equal(captureSize(width, height, kind), null);
+    }
+  }
+  for (const [width, height] of [[399, 800], [800, 399], [499, 499], [4000, 400]]) {
+    assert.equal(captureSize(width, height, "national_id"), null);
+  }
+  assert.deepEqual(captureSize(4000, 3000, "medical_certificate"), {width: 3200, height: 2400});
+});
 
 // Synthetic preview pixels only. No camera permission or image files needed.
 function frame({width = 120, height = 160, left = 16, top = 18, w = 88, h = 124,

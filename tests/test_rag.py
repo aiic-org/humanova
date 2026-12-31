@@ -16,7 +16,7 @@ from haystack.document_stores.in_memory import InMemoryDocumentStore
 
 
 CORPUS_PATH = Path(__file__).resolve().parents[1] / "data" / "policy_corpus.json"
-FORM_QUERY = "Why does the adult form say age 40 and residency 20 rather than 18 and 3?"
+ADULT_QUERY = "What are the age and residence rules for the adult Disability Assistance Grant?"
 TATT_QUERY = "What is the TATT TT$900 assistive mobile device subsidy?"
 
 
@@ -52,9 +52,9 @@ def retriever() -> PolicyCitationRetriever:
     return PolicyCitationRetriever(CORPUS_PATH)
 
 
-def test_indexes_eight_passages_in_a_real_haystack_store(retriever, corpus_records):
+def test_indexes_all_passages_in_a_real_haystack_store(retriever, corpus_records):
     assert isinstance(retriever.document_store, InMemoryDocumentStore)
-    assert retriever.indexed_count == len(corpus_records) == 8
+    assert retriever.indexed_count == len(corpus_records) == 7
     documents = {document.id: document for document in retriever.document_store.filter_documents()}
     assert documents.keys() == {record["id"] for record in corpus_records}
     for record in corpus_records:
@@ -75,7 +75,7 @@ def test_missing_model_cache_uses_offline_lexical_retrieval(retriever):
 @pytest.mark.parametrize(
     ("query", "expected_id", "expected_text"),
     [
-        (FORM_QUERY, "msdfs-adult-form-discrepancy", ("40", "20", "18", "3")),
+        (ADULT_QUERY, "msdfs-adult-disability-assistance", ("18 or older", "3 years immediately before applying")),
         (TATT_QUERY, "tatt-assistive-mobile-device", ("900", "Option 1", "Option 2")),
     ],
 )
@@ -91,6 +91,14 @@ def test_retrieves_the_relevant_authoritative_source(
     assert citation["url"].startswith("https://")
     assert all(text in citation["content"] for text in expected_text)
     assert isinstance(citation["score"], float) and math.isfinite(citation["score"])
+
+
+def test_search_for_older_form_returns_current_ministry_guidance(retriever):
+    query = "Why does the adult form say age 40 and residency 20 rather than 18 and 3?"
+    first = retriever.retrieve_citations(query, top_k=1)[0]
+    assert first["url"] == "https://www.social.gov.tt/disability-assistance-grant-adults/"
+    assert "18 or older" in first["content"] and "3 years" in first["content"]
+    assert all(doc.id != "msdfs-adult-form-discrepancy" for doc in retriever.document_store.filter_documents())
 
 
 @pytest.mark.parametrize("top_k", [1, 2, 3, 99])
@@ -122,10 +130,10 @@ def test_unrelated_query_has_no_citations_or_unsupported_answer(retriever):
     assert "caseworker" in answer
 
 
-def test_default_corpus_is_independent_of_working_directory(monkeypatch, tmp_path):
+def test_default_corpus_is_independent_of_working_directory(monkeypatch, tmp_path, corpus_records):
     monkeypatch.chdir(tmp_path)
     retriever = PolicyCitationRetriever()
-    assert retriever.indexed_count == 8
+    assert retriever.indexed_count == len(corpus_records)
     assert any(
         citation["id"] == "tatt-assistive-mobile-device"
         for citation in retriever.retrieve_citations(TATT_QUERY)
@@ -183,9 +191,9 @@ def test_rejects_malformed_or_ambiguous_corpora(tmp_path, corpus_records, invali
 
 
 def test_explanation_is_deterministic_and_preserves_passages_and_sources(retriever):
-    citations = retriever.retrieve_citations(FORM_QUERY)
-    answer = retriever.explain(FORM_QUERY)
-    assert answer == retriever.explain(FORM_QUERY)
+    citations = retriever.retrieve_citations(ADULT_QUERY)
+    answer = retriever.explain(ADULT_QUERY)
+    assert answer == retriever.explain(ADULT_QUERY)
     assert "Project-authored policy summaries" in answer
     for citation in citations:
         for field in ("title", "agency", "section", "content", "url"):
@@ -195,11 +203,11 @@ def test_explanation_is_deterministic_and_preserves_passages_and_sources(retriev
 
 
 def test_returned_citations_cannot_mutate_the_index(retriever):
-    original = retriever.retrieve_citations(FORM_QUERY)
-    tampered = retriever.retrieve_citations(FORM_QUERY)
+    original = retriever.retrieve_citations(ADULT_QUERY)
+    tampered = retriever.retrieve_citations(ADULT_QUERY)
     tampered[0]["content"] = "tampered text"
     tampered[0]["supporting_urls"].append("https://example.org/tampered")
-    assert retriever.retrieve_citations(FORM_QUERY) == original
+    assert retriever.retrieve_citations(ADULT_QUERY) == original
 
 
 @pytest.mark.parametrize("outcome", ["raise", "empty", "whitespace", "nontext"])
@@ -235,7 +243,7 @@ def test_optional_local_llm_receives_copies_and_keeps_grounded_sources():
     assert retriever.retrieve_citations(TATT_QUERY) == before
 
 
-def test_embedding_initialization_failure_preserves_lexical_citations(monkeypatch):
+def test_embedding_initialization_failure_preserves_lexical_citations(monkeypatch, corpus_records):
     from haystack.components.embedders import SentenceTransformersDocumentEmbedder
 
     def unavailable_model(self):
@@ -245,14 +253,14 @@ def test_embedding_initialization_failure_preserves_lexical_citations(monkeypatc
     retriever = PolicyCitationRetriever(CORPUS_PATH, offline=False)
     assert retriever.retrieval_mode == "lexical"
     assert "test model unavailable" in retriever.embedding_error
-    assert retriever.indexed_count == 8
+    assert retriever.indexed_count == len(corpus_records)
     assert any(
-        citation["id"] == "msdfs-adult-form-discrepancy"
-        for citation in retriever.retrieve_citations(FORM_QUERY)
+        citation["id"] == "msdfs-adult-disability-assistance"
+        for citation in retriever.retrieve_citations(ADULT_QUERY)
     )
 
 
-def test_query_embedding_failure_preserves_the_index_and_falls_back(monkeypatch):
+def test_query_embedding_failure_preserves_the_index_and_falls_back(monkeypatch, corpus_records):
     from haystack.components.embedders import (
         SentenceTransformersDocumentEmbedder,
         SentenceTransformersTextEmbedder,
@@ -278,5 +286,5 @@ def test_query_embedding_failure_preserves_the_index_and_falls_back(monkeypatch)
     results = retriever.retrieve_citations(TATT_QUERY)
     assert retriever.retrieval_mode == "lexical"
     assert "test query embedding unavailable" in retriever.embedding_error
-    assert retriever.indexed_count == 8
+    assert retriever.indexed_count == len(corpus_records)
     assert any(citation["id"] == "tatt-assistive-mobile-device" for citation in results)

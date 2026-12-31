@@ -44,10 +44,10 @@ BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 447.00 Tm (caseworker support, an
 BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 433.00 Tm (and dependency import smoke tests. Application behavior, official rules, source ingestion,) Tj ET
 BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 419.00 Tm (OCR extraction, and external connections are not implemented.) Tj ET
 BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 391.00 Tm (Responsible AI and inclusion) Tj ET
-BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 372.00 Tm (Use synthetic examples during development. Before handling applicant data, define consent,) Tj ET
-BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 358.00 Tm (minimum necessary fields, access controls, retention, correction, and review. Show) Tj ET
-BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 344.00 Tm (evidence, source dates, uncertainty, and a human referral path. Evaluate potential) Tj ET
-BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 330.00 Tm (exclusion with affected communities.) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 372.00 Tm (People can check their own eligibility and upload a photo of their document. The server) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 358.00 Tm (processes the answers and photo in memory. People choose whether to send a summary) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 344.00 Tm (for human review. The summary excludes the photo, the name entered for the check and) Tj ET
+BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 330.00 Tm (the text extracted from the document.) Tj ET
 BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 311.00 Tm (The planned interface targets WCAG 2.2 Level AA, including keyboard and screen-reader) Tj ET
 BT /F1 10.5 Tf 0.12 0.17 0.21 rg 1 0 0 1 48.00 297.00 Tm (testing. This scaffold and draft PDF make no accessibility-conformance claim.) Tj ET
 BT /F2 12 Tf 0.0 0.36 0.40 rg 1 0 0 1 48.00 269.00 Tm (Next implementation steps) Tj ET

@@ -20,18 +20,19 @@
     <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></symbol>
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
-    <symbol id="warning" viewBox="0 0 24 24"><path d="M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 3v.1"/></symbol>
     <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
     <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="done-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="follow-icon" viewBox="0 0 24 24"><path d="M21 14a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM8 8h8m-8 4h5"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
   </svg>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/#eligibility"><img src="/static/icon.svg" width="44" height="44" alt="">Humanova</a>
       <nav aria-label="Main">
-        <a href="/#eligibility"><svg aria-hidden="true"><use href="#clipboard"/></svg>Eligibility check</a>
-        <a href="/#documents"><svg aria-hidden="true"><use href="#file"/></svg>Document check</a>
-        <a href="/caseworker" aria-current="page"><svg aria-hidden="true"><use href="#user"/></svg>Caseworker Review Portal</a>
+        <a href="/#eligibility"><svg aria-hidden="true"><use href="#clipboard"/></svg>Find help</a>
+        <a href="/#documents"><svg aria-hidden="true"><use href="#file"/></svg>Check a document</a>
+        <a href="/caseworker" aria-current="page"><svg aria-hidden="true"><use href="#user"/></svg>Caseworker review</a>
       </nav>
       <div class="access-menu">
         <button id="access-toggle" aria-controls="access-panel" aria-expanded="false">
@@ -46,6 +47,7 @@
             </div>
           </fieldset>
           <button class="toggle" id="contrast-toggle" aria-pressed="false">High contrast</button>
+          <p class="hint" id="access-status" role="status"></p>
           <button class="secondary" id="access-close">Done</button>
         </section>
       </div>
@@ -57,7 +59,7 @@
     <div id="load-error" role="alert" class="error"></div>
     <form id="sign-in" class="card" method="post" autocomplete="off" aria-labelledby="sign-in-title" hidden>
       <h1 id="sign-in-title">Reviewer sign-in</h1>
-      <p>Use the key your administrator provided. Your key determines which role you use to review cases.</p>
+      <p>Enter the key your administrator gave you. It sets your role when you check cases.</p>
       <div class="field">
         <label for="reviewer-key">Reviewer key</label>
         <input type="password" id="reviewer-key" required autocomplete="off" aria-describedby="key-hint key-error">
@@ -71,42 +73,71 @@
       <button type="button" id="sign-out" class="secondary">Sign out</button>
     </div>
     <div id="queue" hidden>
-      <div class="portal-intro">
-        <div>
-          <h1 tabindex="-1" id="queue-title">Caseworker review</h1>
-          <p id="queue-intro"></p>
-        </div>
+      <div class="heading-row">
+        <h1 tabindex="-1" id="queue-title">Caseworker review</h1>
         <div class="heading-row">
           <button type="button" class="secondary" id="refresh"><svg aria-hidden="true"><use href="#refresh-icon"/></svg>Refresh</button>
           <button type="button" class="secondary" id="clear-session" aria-describedby="queue-intro" hidden>Clear this session</button>
         </div>
       </div>
-      <dl class="metrics" aria-label="All cases">
-        <div><dt><svg aria-hidden="true"><use href="#clipboard"/></svg>Total queued</dt><dd id="total">–</dd></div>
-        <div><dt><svg aria-hidden="true"><use href="#warning"/></svg>High priority</dt><dd><span id="high">–</span> <span id="conflicts"></span></dd></div>
-        <div><dt><svg aria-hidden="true"><use href="#clock-icon"/></svg>Pending human sign-off</dt><dd id="pending">–</dd></div>
-        <div><dt><svg aria-hidden="true"><use href="#done-icon"/></svg>Resolved</dt><dd id="resolved">–</dd></div>
-      </dl>
+      <p id="queue-intro">
+        <span id="local-intro" hidden>This list includes examples. Anyone using this session can see your cases and decisions. Clear this session before sharing the device.</span>
+        <span id="staff-intro" hidden>Review submitted cases before referral. The server deletes cases and decisions when it restarts.</span>
+      </p>
+      <div class="metrics" role="group" aria-label="Filter by status. Counts include all cases.">
+        <button type="button" data-status="" aria-pressed="true">
+          <svg aria-hidden="true"><use href="#clipboard"/></svg>All cases <strong id="total">–</strong>
+        </button>
+        <button type="button" data-status="PENDING_REVIEW" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#clock-icon"/></svg>Pending review <strong id="pending">–</strong>
+        </button>
+        <button type="button" data-status="follow-up" aria-pressed="false" aria-describedby="follow-up-hint">
+          <svg aria-hidden="true"><use href="#follow-icon"/></svg>Follow-up <strong id="follow-up">–</strong>
+        </button>
+        <button type="button" data-status="resolved" aria-pressed="false" aria-describedby="resolved-hint">
+          <svg aria-hidden="true"><use href="#done-icon"/></svg>Resolved <strong id="resolved">–</strong>
+        </button>
+      </div>
+      <span id="follow-up-hint" hidden>Cases on hold or waiting for information.</span>
+      <span id="resolved-hint" hidden>Cases approved for referral or with a changed result.</span>
       <section class="card queue-card" aria-labelledby="queue-heading">
-        <div class="heading-row"><h2 id="queue-heading">Review queue</h2><p id="count"></p></div>
+        <div class="heading-row">
+          <div class="heading-row">
+            <h2 id="queue-heading" tabindex="-1" aria-describedby="count">Case list</h2>
+            <p id="count"></p>
+          </div>
+          <a id="start-review" class="primary" hidden>Review next pending case<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
         <form id="filters" autocomplete="off">
+          <div>
+            <label for="reference-filter">Case reference</label>
+            <div class="search-field">
+              <svg aria-hidden="true"><use href="#search-icon"/></svg>
+              <input type="search" id="reference-filter" placeholder="Full or partial ref." spellcheck="false" maxlength="80">
+            </div>
+          </div>
           <div><label for="status-filter">Status</label>
-            <select id="status-filter"><option value="">All statuses</option></select>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              <option value="PENDING_REVIEW">Pending review</option>
+              <optgroup label="Follow-up" id="follow-up-options"><option value="follow-up">All follow-up</option></optgroup>
+              <optgroup label="Resolved" id="resolved-options"><option value="resolved">All resolved</option></optgroup>
+            </select>
           </div>
           <div><label for="district-filter">District</label>
             <select id="district-filter"><option value="">All districts</option></select>
           </div>
-          <label class="choice" for="conflict-only"><input type="checkbox" id="conflict-only">Contradiction alerts only</label>
+          <label class="choice" for="high-only"><input type="checkbox" id="high-only"><span>High priority only (<span id="high">–</span>)</span></label>
           <button type="reset" class="clear">Clear filters</button>
         </form>
         <table role="table">
-          <caption>Highest priority first, then newest cases</caption>
+          <caption>High priority first, then newest within each priority. Select a reference to review the case.</caption>
           <thead role="rowgroup"><tr role="row">
             <th scope="col" role="columnheader">Case reference</th>
             <th scope="col" role="columnheader">District</th>
             <th scope="col" role="columnheader">Priority</th>
             <th scope="col" role="columnheader">Status</th>
-            <th scope="col" role="columnheader">Alerts</th>
+            <th scope="col" role="columnheader">What to check</th>
           </tr></thead>
           <tbody id="queue-rows" role="rowgroup"></tbody>
         </table>
@@ -114,7 +145,13 @@
       </section>
     </div>
     <div id="detail" hidden>
-      <a class="back-link" href="#queue" id="return"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back to queue</a>
+      <div class="heading-row case-nav">
+        <a class="back-link" href="#queue" id="return"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Back to case list</a>
+        <div class="heading-row">
+          <button type="button" id="jump-history">Case history</button>
+          <button type="button" id="jump-decision" class="secondary">Go to decision<svg aria-hidden="true"><use href="#down"/></svg></button>
+        </div>
+      </div>
       <div class="portal-intro">
         <div>
           <h1 id="case-title" tabindex="-1" aria-describedby="case-status"></h1>
@@ -122,37 +159,50 @@
         </div>
         <div id="case-badges"></div>
       </div>
-      <section class="notice" id="conflict" hidden>
-        <h2><svg aria-hidden="true"><use href="#warning"/></svg>MSDFS form conflict · 18+ vs 40+</h2>
-        <p>The website lists age 18+ and 3 years of residence. The form lists 40+ and 20 years.
-          Confirm which criteria apply with a Local Board officer before referral.</p>
-      </section>
+      <div class="heading-row" id="local-handoff" hidden>
+        <div>
+          <strong id="handoff-title">For the person helping with this review</strong>
+          <p>Check the case with the applicant. After recording your decision, return the device to them. Anyone using this browser session can open the case history.</p>
+        </div>
+        <a id="back-to-applicant" class="back-link">Return to applicant<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
       <div class="review-layout">
         <div>
           <section class="card" aria-labelledby="evidence-heading">
             <h2 id="evidence-heading">What needs review</h2>
             <div id="triggers"></div>
-            <h3>Document pre-checks</h3>
+            <h3>Document checks</h3>
             <div id="checks"></div>
-            <h3>Requested accommodations</h3>
+            <h3>Help requested for the visit</h3>
             <div id="accommodations"></div>
           </section>
           <section class="card" aria-labelledby="outcomes-heading">
-            <h2 id="outcomes-heading">Rule outcomes</h2>
-            <p>Expand a programme to compare its original assessment with any officer override.</p>
+            <h2 id="outcomes-heading">Programme results</h2>
+            <p>Choose a programme to see the first result and any change an officer made.</p>
             <div id="outcomes"></div>
           </section>
           <section class="card" aria-labelledby="sources-heading">
-            <h2 id="sources-heading">Policy citations</h2>
-            <p>These are project summaries. Open the official sources to confirm the guidance.</p>
+            <h2 id="sources-heading">Where the rules come from</h2>
+            <p>Humanova gives a short version of the rules. Open the official sources to check them.</p>
             <div id="sources"></div>
           </section>
         </div>
         <div>
           <section class="card" aria-labelledby="form-title">
-            <h2 id="form-title">Human review &amp; override</h2>
-            <p>Record your recommendation. A referral cannot award a benefit.</p>
+            <h2 id="form-title" tabindex="-1">Your decision</h2>
+            <div id="saved" hidden>
+              <h3 id="decision-success" tabindex="-1" aria-describedby="handoff-status"></h3>
+              <p id="handoff-status"></p>
+              <a id="return-applicant" class="primary" hidden>Return to applicant<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a id="next-case" class="primary" hidden>Next pending case<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <p id="next-message" class="hint"></p>
+              <div class="heading-row">
+                <a class="back-link" href="#queue">Back to case list</a>
+                <button type="button" id="another-decision">Record another decision</button>
+              </div>
+            </div>
             <form id="decision" autocomplete="off">
+              <p>A referral does not award a benefit. The Local Board or TATT decides.</p>
               <div class="field" id="role-choice">
                 <label for="role">Your role</label>
                 <select id="role" required>
@@ -161,49 +211,67 @@
                 </select>
               </div>
               <div class="field">
-                <label for="action">Action</label>
+                <label for="action">Review outcome</label>
                 <select id="action" required>
                   <option value="">Choose</option>
                   <option value="APPROVE_FOR_REFERRAL">Approve for referral</option>
-                  <option value="REQUEST_MORE_INFO">Request more information</option>
-                  <option value="DEFER">Defer</option>
-                  <option value="OVERRIDE_RULE_OUTCOME">Override rule outcome</option>
+                  <option value="REQUEST_MORE_INFO">Ask for more information</option>
+                  <option value="DEFER">Decide later</option>
+                  <option value="OVERRIDE_RULE_OUTCOME">Change a result</option>
                 </select>
               </div>
               <fieldset id="override" hidden disabled>
-                <legend>Officer override</legend>
+                <legend>Change a programme result</legend>
                 <div class="field">
                   <label for="programme">Programme</label>
-                  <select id="programme" required><option value="">Choose</option></select>
+                  <select id="programme" required aria-describedby="current-result"><option value="">Choose</option></select>
+                  <p id="current-result" class="hint"></p>
                 </div>
                 <div class="field">
-                  <label for="outcome">Officer outcome</label>
-                  <select id="outcome" required><option value="">Choose</option></select>
+                  <label for="outcome">New result</label>
+                  <select id="outcome" required aria-describedby="current-result"><option value="">Choose</option></select>
                 </div>
               </fieldset>
+              <p class="hint" id="privacy-hint">Leave names, contact details and other identifying information out of all notes and messages.</p>
               <div class="field">
-                <label for="note">Officer rationale (required)</label>
-                <p class="hint" id="note-hint">Give your reason in at least 5 characters. <span id="privacy-hint">Omit names, contact details and personal identifiers from both notes.</span></p>
-                <textarea id="note" required minlength="5" maxlength="1000" rows="4" aria-describedby="note-hint decision-error"></textarea>
+                <label for="note">Reason for the case history (required)</label>
+                <p class="hint" id="note-hint">Explain your decision in at least 5 characters.</p>
+                <textarea id="note" required minlength="5" maxlength="1000" rows="3" aria-describedby="note-hint privacy-hint decision-error"></textarea>
               </div>
               <div class="field">
-                <label for="arrangements">Visit arrangements (optional)</label>
+                <label for="arrangements">Visit arrangements for the case history (optional)</label>
                 <textarea id="arrangements" maxlength="500" rows="2" aria-describedby="privacy-hint decision-error"></textarea>
               </div>
+              <div class="field applicant-field">
+                <label for="applicant-message">Message to the applicant <span id="message-requirement">(optional)</span></label>
+                <p class="hint" id="message-hint"></p>
+                <textarea id="applicant-message" maxlength="500" rows="3" aria-describedby="message-hint privacy-hint decision-error"></textarea>
+              </div>
+              <section id="applicant-preview" aria-labelledby="preview-heading" hidden>
+                <h3 id="preview-heading"></h3>
+                <div role="status" aria-atomic="true">
+                  <strong id="preview-title"></strong>
+                  <p id="preview-outcome"></p>
+                  <p id="preview-next"></p>
+                </div>
+                <p id="preview-message"></p>
+              </section>
               <p id="decision-error" class="error" role="alert"></p>
+              <button type="button" id="reload-case" class="secondary" hidden>Load latest decision</button>
               <button id="record" class="primary" aria-describedby="decision-error">Record decision</button>
             </form>
-            <h3 id="decision-success" tabindex="-1" hidden></h3>
           </section>
           <section class="card" aria-labelledby="audit-title">
-            <h2 id="audit-title">Audit log</h2>
+            <h2 id="audit-title" tabindex="-1">Case history</h2>
+            <p id="history-update" hidden>Another decision was recorded. Your draft is still in the form. Check the latest entry before deciding what to do next.</p>
             <p>Newest first. This history clears when the server restarts.</p>
             <ol id="timeline"></ol>
+            <button type="button" id="resume-decision" class="secondary" hidden>Return to your draft</button>
           </section>
         </div>
       </div>
     </div>
   </main>
-  <footer class="wrap">A Local Board or TATT makes the official decision.</footer>
+  <footer class="wrap">Humanova is an independent guide. A Local Board or TATT makes the official decision.</footer>
 </body>
 </html>

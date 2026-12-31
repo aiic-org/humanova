@@ -5,28 +5,13 @@
     "agency": "Ministry of Social Development and Family Services (MSDFS)",
     "section": "Adult grant eligibility; application and Local Board review",
     "url": "https://www.social.gov.tt/disability-assistance-grant-adults/",
-    "content": "The adult Disability Assistance Grant covers citizens and legal residents aged 18 or older who have lived in Trinidad and Tobago for the 3 years before applying. Absences during those years must total no more than 6 months; the Ministry's 2023 guide provides an exception for medical treatment. Annual income must be at or below TT$12,000. A Government Medical Officer must certify permanent disability preventing a livelihood, and the Local Public Assistance Board assesses and decides applications. The 2023 guide publishes TT$2,000 monthly. An older Ministry brochure describes processing of social assistance grants as taking up to 90 days.",
+    "content": "The adult Disability Assistance Grant covers citizens and legal residents aged 18 or older who have lived in Trinidad and Tobago for the 3 years immediately before applying. Absences during those years must total no more than 6 months; the Ministry's 2023 guide provides an exception for medical treatment. Annual income must be at or below TT$12,000. A Government Medical Officer must certify permanent disability preventing a livelihood, and the Local Public Assistance Board assesses and decides applications. The 2023 guide publishes TT$2,000 monthly. An older Ministry brochure describes processing of social assistance grants as taking up to 90 days.",
     "supporting_urls": [
       "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6",
       "https://www.social.gov.tt/wp-content/uploads/2020/10/Social-Assistance-Grants.pdf#page=1"
     ],
-    "checked_at": "2026-12-15",
+    "checked_at": "2026-12-30",
     "source_notes": "Project-authored factual summary, not a verbatim Ministry quotation or an official eligibility decision. The webpage supplies the main criteria; the 2023 guide supplies the medical-treatment exception and TT$2,000 amount. The 90-day statement is historical service guidance, not a current guarantee or statutory deadline. Published source presence was checked on the stated date; benefit availability and final approval require official confirmation."
-  },
-  {
-    "id": "msdfs-adult-form-discrepancy",
-    "title": "Adult Disability Assistance Grant: 40+ form and 20-year residency discrepancy",
-    "agency": "Ministry of Social Development and Family Services (MSDFS)",
-    "section": "Adult form Qualifications, PDF page 2; comparison with adult grant webpage",
-    "url": "https://www.social.gov.tt/wp-content/uploads/2025/10/Disability-Assistance-Grant-Application-Form-AdultsV2-1.pdf",
-    "content": "The Ministry's forms page links an adult Disability Assistance Grant form whose Qualifications section states age 40 or older and 20 years of ordinary residency, with a stated allowance for up to 5 years abroad. These published form criteria conflict with the Ministry's adult grant webpage and 2023 guide, which specify age 18 or older and 3 years of residency with a 6-month absence limit. Applicants aged 18-39 or resident for 3-19 years can encounter this discrepancy and should seek caseworker clarification.",
-    "supporting_urls": [
-      "https://www.social.gov.tt/forms/",
-      "https://www.social.gov.tt/disability-assistance-grant-adults/",
-      "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6"
-    ],
-    "checked_at": "2026-12-15",
-    "source_notes": "The requested Adults-v2.pdf name varies from the currently linked official filename AdultsV2-1.pdf. The conflict is verified from the published sources; the Ministry has not been verified as formally declaring the form erroneous. The prototype raises a review alert rather than resolving the legal status of either source."
   },
   {
     "id": "msdfs-minor-disability-assistance",
