@@ -16,9 +16,15 @@ Humanova follows the Ministry’s page and [social services guide](https://socia
 
 ## Community and mentor feedback
 
-Six blind and visually impaired people from the Trinidad and Tobago Blind Welfare Association (TTBWA) used Humanova independently. **Participants asked if they could keep using it after the hackathon.** [Hear Daniella Salvatore describe her experience (MP3)](docs/community-feedback/Feedback_From_Daniella_Salvatore.mp3).
+For someone facing two conflicting sets of rules, the real test is whether they can work out what to do next on their own.
 
-Our team attended all three AIIC mentor clinics and received valuable feedback throughout development. **By the third clinic, Humanova had earned our mentor’s full approval.**
+We brought Humanova to all three AIIC mentor clinics during the 25-day build. That gave us expert feedback while we could still act on it, and our mentor could see the application evolve from one session to the next. **By the third clinic, our mentor had given Humanova their full approval.**
+
+The strongest sign of Humanova’s value came from the people it was built for. Six blind and visually impaired people from the Trinidad and Tobago Blind Welfare Association (TTBWA) used Humanova independently. They singled out the voice check, high contrast and personal action plan.
+
+Then they asked a question that went beyond the competition. **Could they keep using Humanova after the hackathon?**
+
+[Hear Daniella Salvatore describe her experience (MP3)](docs/community-feedback/Feedback_From_Daniella_Salvatore.mp3).
 
 ## Review the submission
 
