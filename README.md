@@ -14,7 +14,11 @@ Consider a 25-year-old in Princes Town who has lived in T&T for four years. The 
 
 Humanova follows the Ministry’s page and [social services guide](https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6). **This applicant meets both requirements today.** Their checklist explains what the doctor’s report must say and which records to take to the Local Board. Once they receive the grant, they can use proof of payment to apply for [up to TT$900 towards a phone](https://tatt.org.tt/wp-content/uploads/2025/10/Universal-Service-Initiative-for-PwDs-Implementation-Plan-Jan-2025.pdf#page=13).
 
+## Community and mentor feedback
+
 Six blind and visually impaired people from the Trinidad and Tobago Blind Welfare Association (TTBWA) used Humanova independently. **Participants asked if they could keep using it after the hackathon.** [Hear Daniella Salvatore describe her experience (MP3)](docs/community-feedback/Feedback_From_Daniella_Salvatore.mp3).
+
+Our team attended all three AIIC mentor clinics and received valuable feedback throughout development. **By the third clinic, Humanova had earned our mentor’s full approval.**
 
 ## Review the submission
 
