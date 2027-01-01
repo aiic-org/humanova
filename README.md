@@ -24,6 +24,8 @@ The strongest sign of Humanova’s value came from the people it was built for. 
 
 Then they asked a question that went beyond the competition. **Could they keep using Humanova after the hackathon?**
 
+That is our hope too. We want Humanova to continue after the hackathon and grow into a service that helps people with disabilities across Trinidad and Tobago—wherever they live—find clear guidance, prepare with confidence and take practical steps towards the support available to them. The live website and open-source code give government and community partners a foundation to build on, so this work can reach people nationwide.
+
 [Hear Daniella Salvatore describe her experience (MP3)](docs/community-feedback/Feedback_From_Daniella_Salvatore.mp3).
 
 ## Review the submission
