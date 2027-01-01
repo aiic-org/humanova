@@ -2,6 +2,7 @@
 """Pre-assessment examples and boundaries from the reviewed policy summaries."""
 
 from copy import deepcopy
+from datetime import date
 
 import pytest
 from pydantic import ValidationError
@@ -41,7 +42,7 @@ def decisions(report: EligibilityReport) -> dict[str, ProgrammeDecision]:
 
 
 def test_young_adult_gets_preliminary_daga_and_tatt_without_form_warnings() -> None:
-    report = evaluate_eligibility(applicant())
+    report = evaluate_eligibility(applicant(), as_of=date(2026, 12, 31))
     result = decisions(report)
     assert result["DAGA"].status == "ELIGIBLE"
     assert result["DAGA"].monthly_or_one_time_benefit_ttd == 2000
@@ -63,7 +64,8 @@ def test_short_residence_alone_does_not_trigger_manual_review() -> None:
 
 
 def test_child_gets_minor_rate_and_tatt_referral_with_guardian_review() -> None:
-    report = evaluate_eligibility(applicant(age=10, years_residing_in_tt=10, annual_income_ttd=0))
+    report = evaluate_eligibility(applicant(age=10, years_residing_in_tt=10, annual_income_ttd=0),
+                                  as_of=date(2026, 12, 31))
     result = decisions(report)
     assert result["DAGA"].status == "INELIGIBLE"
     assert result["DAGM"].status == "ELIGIBLE"
@@ -72,6 +74,17 @@ def test_child_gets_minor_rate_and_tatt_referral_with_guardian_review() -> None:
     assert not result["TATT"].missing_requirements
     assert report.requires_caseworker_review
     assert any("guardian" in trigger.lower() for trigger in report.review_triggers)
+
+
+@pytest.mark.parametrize("age,code,old,new", [(18, "DAGA", 2000, 2250), (17, "DAGM", 1500, 1750)])
+def test_rate_change_preserves_eligibility_and_other_programmes(age, code, old, new):
+    profile = applicant(age=age, household_income_inadequate=True)
+    before = evaluate_eligibility(profile, as_of=date(2026, 12, 31))
+    after = evaluate_eligibility(profile, as_of=date(2027, 1, 1))
+    assert decisions(before)[code].monthly_or_one_time_benefit_ttd == old
+    assert decisions(after)[code].monthly_or_one_time_benefit_ttd == new
+    decisions(before)[code].monthly_or_one_time_benefit_ttd = new
+    assert before == after
 
 
 def test_visual_public_assistance_recipient_uses_tatt_option_two() -> None:

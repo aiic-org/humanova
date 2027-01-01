@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Verify the generated demo against the real rules and local OCR, without real records."""
 
+from datetime import date
 import json
 from pathlib import Path
 
@@ -45,7 +46,7 @@ def test_ten_synthetic_personas_exercise_the_required_programme_branches():
         assert row["is_synthetic"] is True
         assert set(row) == {"id", "is_synthetic", "applicant_label", "district", "profile",
                             "ocr_checks", "accommodations_requested"}
-        report = evaluate_eligibility(ApplicantProfile.model_validate(row["profile"]))
+        report = evaluate_eligibility(ApplicantProfile.model_validate(row["profile"]), as_of=date(2027, 1, 1))
         decisions[i] = {item.programme_code: item for item in report.decisions}
         assert decisions[i]["DAGA"].policy_contradiction_alerts == []
         if i in (7, 10):
@@ -57,7 +58,7 @@ def test_ten_synthetic_personas_exercise_the_required_programme_branches():
     for i in (1, 2, 9):
         assert decisions[i]["DAGA"].status == "ELIGIBLE"
     assert decisions[3]["DAGM"].status == "ELIGIBLE"
-    assert decisions[3]["DAGM"].monthly_or_one_time_benefit_ttd == 1500
+    assert decisions[3]["DAGM"].monthly_or_one_time_benefit_ttd == 1750
     assert decisions[4]["TATT"].status == "CONDITIONALLY_ELIGIBLE"
     assert any("Option 2" in line for line in decisions[4]["TATT"].missing_requirements)
     assert decisions[5]["TATT"].status == "INELIGIBLE"

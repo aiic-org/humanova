@@ -37,6 +37,8 @@ export function showSource(parent, source) {
     const page = url.match(/#page=(\d+)$/)?.[1];
     const label = url.includes("Guide-for-Social-Services") ? "Guide for Social Services"
       : url.includes("Social-Assistance-Grants") ? "Older grant brochure"
+      : url.includes("printery.gov.tt/e-gazette/2026/Acts/") ? (page === "46"
+        ? "Finance (No. 2) Act 2026, start date for the new rates" : "Finance (No. 2) Act 2026, new disability grant rates")
       : source.id === "tatt-assistive-mobile-device" ? "TATT’s plan for phone help"
       : "Supporting document " + (index + 1);
     link(block, label + (page ? " (PDF, page " + page + ")" : " (PDF)"), url);

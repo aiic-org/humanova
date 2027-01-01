@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Exercise the public browser contract, including uploads larger than 1 MiB."""
 
+from datetime import datetime, timezone
 from io import BytesIO
 
 from fastapi.testclient import TestClient
@@ -8,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import pytest
 from starlette import formparsers
 
+from src.engine import rules
 from src.ui import app as web
 
 
@@ -73,6 +75,40 @@ def test_evaluation_cites_current_adult_grant_and_tatt_guidance(client, profile)
     assert citations["TATT"][0]["id"] == "tatt-assistive-mobile-device"
     assert citations["TATT"][0]["url"].startswith("https://tatt.org.tt/")
     assert not citations["PAG"] and not citations["DAGM"]
+
+
+@pytest.mark.parametrize("age,code,old,new", [(25, "DAGA", 2000, 2250), (12, "DAGM", 1500, 1750)])
+def test_local_midnight_switches_grant_rates_in_intake_and_review(
+    client, profile, monkeypatch, age, code, old, new
+):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            assert tz is not None  # Server-local time may differ from T&T.
+            return instant.astimezone(tz)
+
+    monkeypatch.setattr(rules, "datetime", Clock)
+    profile["age"] = age
+    guidance = client.get("/").text
+    for instant, amount in [
+        (datetime(2027, 1, 1, 3, 59, 59, tzinfo=timezone.utc), old),
+        (datetime(2027, 1, 1, 4, tzinfo=timezone.utc), new),
+    ]:
+        result = client.post("/api/evaluate", json=profile).json()
+        source = result["citations"][code][0]
+        assert f"TT${amount:,}" in guidance and f"TT${amount:,}" in source["content"]
+        assert "1 January 2027" in source["content"]
+        for page in (7, 46):
+            assert any(url.endswith(f"#page={page}") and "printery.gov.tt" in url
+                       for url in source["supporting_urls"])
+        case = client.post("/api/cases", json={"profile": profile})
+        assert case.status_code == 201
+        assert case.json()["eligibility_report"] == result["report"]
+        if amount == old:
+            original = case.json()
+        decision = next(d for d in result["report"]["decisions"] if d["programme_code"] == code)
+        assert decision["monthly_or_one_time_benefit_ttd"] == amount
+    assert client.get("/api/cases/" + original["case_id"]).json() == original
 
 
 def test_conditional_programmes_have_sources_without_irrelevant_adult_citation(client, profile):

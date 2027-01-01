@@ -1,22 +1,10 @@
-# Use the official CPU wheel index for Linux/Windows. macOS wheels also run on CPU.
+# Full environment with optional MiniLM embeddings. For the web walkthrough
+# and tests alone, install requirements-demo.txt without this extra index.
+-r requirements-demo.txt
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-# This stack retains CPU support for the workspace's Intel Mac and Python 3.11.
-haystack-ai==2.14.0
+# Tested Intel Mac CPU environment. See docs/audit-report.md before using
+# these legacy pins. Use only trusted SafeTensors model files.
 sentence-transformers==3.4.1
 transformers==4.48.3
 torch==2.2.2
-numpy>=1.26,<2
-# CPU OCR with bundled standard PaddleOCR ONNX models.
-rapidocr-onnxruntime==1.4.4
-
-# The RAM-only upload route uses Starlette multipart parser internals.
-# Re-run the no-spooling tests before upgrading this stack.
-fastapi==0.168.0
-starlette==1.10.0
-python-multipart==0.0.34
-uvicorn
-pydantic
-pytest
-httpx2
-pillow

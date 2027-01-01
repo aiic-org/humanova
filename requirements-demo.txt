@@ -1,0 +1,19 @@
+# Python 3.11. The full web workflow uses lexical search and bundled OCR.
+# Use tested wheels for the OCR dependencies on Intel macOS.
+-c constraints-ocr.txt
+haystack-ai==2.14.0
+numpy==1.26.4
+rapidocr-onnxruntime==1.4.4
+pillow==13.0.0
+
+# In-memory uploads depend on Starlette multipart parser internals.
+# Re-run the no-spooling tests before upgrading this stack.
+fastapi==0.168.0
+starlette==1.10.0
+python-multipart==0.0.34
+uvicorn==0.56.0
+pydantic==2.14.4
+
+# Python tests, including Starlette's TestClient.
+pytest==9.2.0
+httpx2==2.18.1

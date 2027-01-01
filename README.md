@@ -1,182 +1,161 @@
-# Social Protection and Assistive-Device Navigation Co-Pilot for Trinidad and Tobago
+# Humanova
 
-## Project Title & Overview
+**Social Protection and Assistive-Device Navigation Co-Pilot for Trinidad and Tobago**
 
-An open-source project for **AIIC Hackathon 2026–2027, Track 01: Inclusion**, supporting navigation of T&T social assistance information and TATT assistive-device pathways.
+Humanova helps people with disabilities and caregivers find grants and phone subsidies. In five steps, they get a personal plan that shows what to do first, what to bring and who to contact.
 
-Humanova guides people through five steps to check adult and minor Disability Assistance, Public Assistance and TATT device support. The check ends with a personal action plan and the reasons and sources for each result. A separate document check screens photos for clarity and required wording. You can request a human review of the results. The portal keeps the original rule outcomes alongside reviewer decisions and a chronological audit history.
+[Try Humanova live](https://humanova-z8h7.onrender.com) · [Watch the captioned demo (2:45)](assets/humanova-captioned.mp4) · [Read the three-page brief](docs/solution-brief.pdf) · [Run locally](#run-locally)
 
-You can check your own circumstances and documents. The server processes answers, photos and optional names in memory. Running either check creates no case. The server saves a limited summary in memory only when you send results for human review. See [review access](#human-review) for who can see it.
+[AIIC Open-Source AI Hackathon 2026–2027 · Track 01 · INCLUDE-TT](https://aiicentre.com/hackathon/briefs/include-tt.html) · [Source code](https://github.com/aiic-org/humanova)
 
-The prototype uses FastAPI, deterministic Python rules, seven attributed policy summaries, local Haystack retrieval and CPU-based RapidOCR.
+## Would you apply at 25 if the form said 40?
 
-`ELIGIBLE` means that supplied declarations pass the prototype's modeled checks. It is a preliminary navigation result; the Local Board or TATT verifies evidence and makes the official decision. Read each result's reasons, missing requirements and review triggers.
+Consider a 25-year-old in Princes Town who has lived in T&T for four years. The [Ministry’s adult disability grant page](https://www.social.gov.tt/disability-assistance-grant-adults/) sets the minimum age at **18** and requires **three years** of residence. The [form linked on that page](https://www.social.gov.tt/wp-content/uploads/2020/10/Disability-Assistance-Grant-Application-Form-Adults-v2.pdf#page=2) says **40** and **twenty years**. The form alone suggests a 15-year wait just to meet the age requirement.
 
-The [technical note](docs/technical-note.md) and [responsible AI statement](docs/responsible-ai.md) describe the implementation. The [solution brief PDF](docs/solution-brief.pdf) remains the Phase 1 concept draft.
+Humanova follows the Ministry’s page and [social services guide](https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6). **This applicant meets both requirements today.** Their checklist explains what the doctor’s report must say and which records to take to the Local Board. Once they receive the grant, they can use proof of payment to apply for [up to TT$900 towards a phone](https://tatt.org.tt/wp-content/uploads/2025/10/Universal-Service-Initiative-for-PwDs-Implementation-Plan-Jan-2025.pdf#page=13).
 
-Project-authored code and documentation use the [Apache License 2.0](LICENSE). Upstream software, model weights and cited government publications retain their respective rights.
+Six blind and visually impaired people from the Trinidad and Tobago Blind Welfare Association (TTBWA) used Humanova independently. **Participants asked if they could keep using it after the hackathon.** [Hear Daniella Salvatore describe her experience (MP3)](docs/community-feedback/Feedback_From_Daniella_Salvatore.mp3).
 
-## W3C WAI Accessibility Standards
+## Review the submission
 
-The interface targets [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) with additional high contrast and target size goals. It uses native form controls, keyboard navigation, visible focus, a skip link and live result announcements. **Accessibility** lets you turn on high contrast and choose 100%, 150% or 200% text. The browser remembers these settings across visits and shares them between the checks and **Caseworker review**.
+| Start here | What to look for |
+| --- | --- |
+| [Captioned demo · MP4, 2:45](assets/humanova-captioned.mp4) · [Transcript](docs/demo-script.md) · [English captions](docs/demo.en.srt) | The local video uses on-screen captions without audio. Follow one applicant from the conflicting form to a reviewer’s reply. |
+| [Project summary](docs/project-summary.md) · [Brief in plain text](docs/solution-brief.md) | See how a Local Board pilot would measure repeat visits for missing paperwork. |
+| [Community feedback](docs/community-feedback.md) · [Screen-reader walkthrough](docs/screen-reader-walkthrough.md) | Read what local users valued and follow a keyboard user through a case. |
+| [Technical note](docs/technical-note.md) · [Responsible AI and inclusion](docs/responsible-ai.md) | Trace a result to its rules and sources, then see what the applicant shares with a reviewer. |
+| [Try the Princes Town case](#try-the-princes-town-case) · [User guide](docs/user-guide.md) · [Release audit](docs/audit-report.md) | Reproduce the workflow and verify the results of 250 Python and 71 JavaScript tests. |
 
-Humanova uses simple words throughout the site. Both **Find help** and **Check a document** show pictures and hints with each question. Results show why a programme didn’t match or which details are missing. Open the question on a result card to see the programme’s requirements and official name. Possible matches and results that need more details also have **Rules and sources** with the complete Humanova policy summary, the date the source was checked and links to the official documents. The phone results include email and WhatsApp links for applying. You choose what to send.
+Use the [local build](#run-locally) to reproduce the audited results. For testing, use the [ten fictional applicants and four watermarked documents](data/README.md) that come with Humanova.
 
-Your eligibility answers and current step stay in the same tab when you reload or visit the portal. Before requesting a review, you can run the check again with **See my results** on step 5. After submitting, you return to **My review**. Use **Clear answers** during the check or **Start again** on the results page. For a submitted case, follow the [shared device instructions](#human-review). Your accessibility settings stay in place.
+## What Humanova does
 
-Use **Listen** for questions and **Read results aloud** for the summary, action plan and programme results. Open a section in your results before pressing **Read results aloud** to hear those details too. Press the same button again to stop, even during a pause. Humanova uses Samantha (US English) when available and automatically chooses another English voice otherwise. It prefers voices installed on your device. Some browser voices need an internet connection. All voices, including spoken camera directions, use 0.7× speed with short pauses between sentences and longer pauses between questions and results.
+One check covers the adult and child Disability Assistance Grants, Public Assistance and the assistive phone subsidy from the Telecommunications Authority of Trinidad and Tobago (TATT). When two grants require the same paperwork, Humanova lists it once. Applicants can tick off tasks, print their plan or save it as a PDF.
 
-### Use your personal action plan
+### How Humanova meets [AIIC’s six judging criteria](https://aiicentre.com/hackathon/guides/participant-guidance.html#section-13)
 
-Choose **See my results** on step 5. Your checklist shows what to bring, who to contact and what to check first. If nothing matches, you can check your answers and ask for help. Choose **See all 4 results** for the full explanations.
+| Judging area | Evidence from Humanova |
+| --- | --- |
+| **Public-service value for INCLUDE-TT** | Humanova puts the [National Policy’s call for accessible information and technical aids](docs/solution-brief.md#why-this-matters-locally) into practice. Applicants can hear grant guidance in plain language and learn how to use proof of grant receipt to apply for **up to TT$900 towards an assistive phone**. |
+| **Working prototype** | [Try the Princes Town case](#try-the-princes-town-case) twice. The first plan starts with the grant application. Mark the grant as already received and the plan goes straight to TATT, lists the proof to send and skips a second medical report. |
+| **Technical quality, feasibility and documentation** | The [release audit](docs/audit-report.md#verification-results) records **321 passing tests** and a complete applicant-to-reviewer workflow on a clean installation. [Tests across midnight in T&T](tests/test_api.py) show the new grant rates taking effect on 1 January 2027 while earlier cases keep their original amounts. |
+| **Open-source reuse** | An agency can [run Humanova locally](#run-locally) without a paid service or API key, adapt the [programme rules](src/engine/rules.py) under [Apache 2.0](LICENSE) and test changes with [ten fictional applicants and four sample documents](data/README.md). |
+| **Responsible AI, privacy and security** | A document warning leaves the grant result unchanged. Applicants can share it for [priority review](docs/audit-report.md#what-the-browser-demonstrated) without sharing the photo, name or extracted text. [Staff reviewers](docs/responsible-ai.md#human-review-and-accountability) sign in and must explain any change. |
+| **Accessibility and demonstration** | [Six blind and visually impaired people in T&T](docs/community-feedback.md) used Humanova independently. They valued voice input, high contrast and the personal plan. The [captioned 2:45 walkthrough](assets/humanova-captioned.mp4) follows one applicant from conflicting guidance to a reviewer’s reply. |
 
-Tick tasks as you go. You can switch to **Check a document** and come back without losing your ticks. Choose **Print or save as PDF** before reloading, editing your answers or sending a review request. Your ticks stay on the results page and go into your printed copy only. Keep that copy private. Ticking a box or opening a contact link sends no application.
+### How Humanova uses AI
 
-### Check eligibility by voice
+Humanova uses AI to read documents and find policy guidance. A separate Python rules engine makes the programme checks reproducible.
 
-1. In **Find help**, choose **Start voice check** and allow microphone access if asked. This option appears in browsers that support both speech input and reading aloud. Your browser may [process speech remotely](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). Choose a private place because you’ll hear your answers and results aloud.
-2. Wait for each question to finish, then answer. You can say “I’m thirty-five”, “Yes”, “No”, “Hearing” or “There are three of us”. For current benefits, name each one you get or say “None”. Humanova repeats what it heard and moves to the next question automatically.
-3. Say **“repeat”** to hear the question again, **“help”** for an explanation, or **“go back”** to change the previous answer. Say **“stop”** while listening, choose **Stop voice check** or press Escape to return to the form. Your answers stay in the tab.
-4. At the final prompt, say **“check my results”**. Humanova checks your answers and reads the results aloud. The microphone stays off during playback. A human review is a separate choice.
-
-For a single spoken answer, choose the microphone beside a question, speak and check the answer before choosing **Continue**. Press the microphone again or use Escape to stop. You can also type or select answers. The [Orca and Firefox walkthrough](docs/screen-reader-walkthrough.md) records earlier screen reader checks and suggested follow-up tasks.
-
-Jump between the programme headings to hear each result with its programme name. If a request fails, the form returns focus to the retry control and links it to the error. A rejected upload clears the file and optional name, so choose the photo again and re-enter the name if needed.
-
-### Take a photo with spoken guidance
-
-1. Open **Check a document**, choose the document type and select **Use guided camera**. If you prefer your screen reader, turn off **Speak directions aloud**.
-2. Lay the document on a plain dark surface in good light. Feel for its centre. Hold the phone flat above it with the top pointing away from you.
-3. Select **Start camera** and allow access. Follow the directions and hold still for about two seconds, or select **Take photo now**. **Cancel** or Escape stops the camera.
-4. Choose **Check document** to send the photo for checking. You can retake it before sending. Camera previews stay in your browser.
-
-The guide estimates page edges from contrast. Shadows, glare or a busy background can mislead it. You can always choose a saved image in the file picker.
-
-## Installation & Local Setup Instructions
-
-Python **3.11** is the tested interpreter. From the repository root:
-
-```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn src.ui.app:app --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-Open [Humanova on localhost](http://127.0.0.1:8000/). No API key or paid service is needed. After the first online load, the service worker can reopen the form offline. Both checks require a connection to the running server. Press Ctrl+C to stop the server.
-
-For **Check a document**, choose a single JPEG, PNG or WebP up to 10 MiB and 16 megapixels. A national ID photo needs at least 500 pixels on the long side and 400 on the short side. Other documents need at least 500 pixels on both sides. Enter the printed name only if you want to check whether the reader can find it. The server returns checks and feedback without raw text. A signature label does not authenticate a signature.
+- **Document checks.** [RapidOCR](src/ocr/validator.py) reads printed text on the Humanova server. Image checks flag blur and low resolution. The checker looks for expected wording on medical reports, birth certificates, national IDs and bank passbooks, then tells the applicant what to check or photograph again.
+- **Policy search.** [Haystack](src/rag/pipeline.py) searches local policy summaries by keyword or, with [MiniLM](#optional-semantic-search), by meaning. The app checks the source ID for each programme. Applicants can open **Rules and sources** to see the team’s summary, review date and official links.
+- **Programme results.** The rules apply equally to spoken and typed answers. Each result explains which requirements the applicant meets and which details need checking. [Reviewers](#human-review) record a reason for each change, and applicants can compare the update with their original result.
 
 ### Human review
 
-Choose **Ask for a review** on your results. You can select a district and request help for an office visit. Select **Include my latest document check** to share its result and missing field labels. The photo, name and extracted text stay out of the review. When you submit, the server recomputes your results and keeps a summary without the original form. No application goes to an agency.
+Under **Ask for a review**, applicants can choose a district, request large print and decide whether to share their latest document check. Submitting the request creates a case in Humanova. Applicants submit formal applications separately to the Local Board or TATT for verification and a decision.
 
-**Local review is the default.** Choose **Prepare my review on this device**. Pass the device to a caseworker or someone you trust. They choose **Open for reviewer**, review the case with you, save their decision and choose **Return to applicant**. This brings you straight back to **My review**. Anyone using this browser session can open case history and record decisions.
+**Local review** lets an applicant work with a trusted person on the same device. Anyone in that browser session can see and update its cases. Choose **Clear this session** before sharing the device. [Staff review](docs/user-guide.md#configure-staff-review) lets reviewers sign in from a separate browser. See [case access and retention](docs/responsible-ai.md#human-review-and-accountability).
 
-**With staff review enabled**, choose **Send my results for a person to check**. Keep the tab open or save the page address. Return in the same browser session and choose **Check for updates**. The reference alone cannot open your reply. Humanova sends no email or text notification.
+## W3C WAI accessibility standards
 
-**My review** shows the latest message, next steps and any changes beside the original outcomes. Choose **Listen** to hear the update or **View my original results** to see the full report. If asked for information, show it to your reviewer. Checking another document here does not send it to them.
+Humanova targets [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). Local participants singled out the plain language, visible source dates, voice check, high contrast and personal action plan. [Kerryn Gunness](docs/community-feedback.md), a blind computer instructor at TTBWA, praised the site’s technical accessibility.
 
-**On a shared device**, choose **Clear this session** after local review to delete all cases and decisions for this browser session and reset the examples. For staff review, **Clear my access** stops this browser reopening the current review and leaves the case with staff. Both actions clear this tab’s answers. **Start a new check** clears this tab’s answers and saved reference while keeping review access. Save the page address first if you plan to return.
+- **Read or listen.** Pictures and short prompts accompany each question. Choose high contrast or enlarge text to 150% or 200%. **Listen** reads questions aloud. **Read results aloud** includes the action plan.
+- **Answer your way.** Use the keyboard, touch controls or [guided voice check](docs/user-guide.md#check-eligibility-by-voice). Every instruction, error and result appears on screen. Browser speech services may process audio or text remotely.
+- **Photograph a document.** The [guided camera](docs/user-guide.md#take-a-photo-with-spoken-guidance) gives spoken and on-screen directions to centre the page. The preview stays in the browser until you choose **Check document**.
 
-### Configure staff review
+## Team and contributions
 
-**Staff review is optional.** To let reviewers work from another browser, set `HUMANOVA_CASEWORKER_KEY`, `HUMANOVA_ADVOCATE_KEY` or both in the server environment before startup. Generate a separate random secret for each enabled role with a password manager. Each key needs at least 32 printable ASCII characters without spaces. Keep keys out of the repository. Share each key securely only with its intended reviewers. Use HTTPS outside localhost.
+All three members of Team Humanova researched the programme rules, designed the applicant and reviewer workflows, wrote and tested the software, and helped document and deploy it. We reviewed each other’s work from the first prototype through accessibility testing and release.
 
-With either key configured, the queue starts empty. Applicants can submit without a key and receive a reference. Reviewers open `/caseworker` on the same service and sign in with their role’s key. Both roles can see all submitted summaries and make decisions. Sign out when finished. Role keys do not identify individual staff members.
+### What a pilot would measure
 
-Run one server process. Restarting it clears all submissions, decisions and session access. The [privacy guidance](docs/responsible-ai.md#human-review-and-accountability) explains the limits of these controls.
+The [National Policy on Persons with Disabilities](https://www.social.gov.tt/wp-content/uploads/2020/10/National-Policy-of-Persons-with-Disabailities-April-25-2019-1.pdf#page=29) calls for accessible information and technical aids. Our [proposed help desk pilot](docs/technical-note.md#real-world-data-collection-and-access-plan) would test whether Humanova helps applicants arrive with the right paperwork. Participating offices would compare the share of applications requiring a return visit for missing documents before and during the pilot, using aggregate counts.
 
-### Work through the case list
+## Installation & Local Setup Instructions
 
-Search by all or part of a case reference. Combine this with district, status and **High priority only**. The status buttons show totals across the queue. **Pending review** shows cases awaiting their first decision. **Follow-up** shows cases on hold or waiting for information. **Resolved** shows referrals and cases where an officer changed a result.
+### Run locally
 
-Select a reference or choose **Review next pending case**. Check the evidence, visit requests and case history. To revise a programme result, expand it and choose **Change this result**. This fills in the programme and shows its current result. Select the new result and give your reason before recording the decision.
+Use **Python 3.11** and a modern browser. The demo includes local OCR and keyword search. It needs no API key, database, paid service, model download or separate frontend build. Install the Python packages with an internet connection.
 
-For a submitted case, use **Message to the applicant** to explain what to do next. The portal requires a message when you ask for more information. Say what is missing and how to provide it. Check **What the applicant will see**, then choose **Record decision and share update**. Your rationale and visit notes stay in the case history. Only the latest decision’s message appears on **My review**.
+```sh
+git clone https://github.com/aiic-org/humanova.git
+cd humanova
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-demo.txt
+python -m uvicorn src.ui.app:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+```
 
-After saving, **Next pending case** opens the highest-priority pending case matching your filters. It keeps examples and submitted cases separate. **Back to case list** keeps your filters. If someone else records a decision while you work, choose **Load latest decision** and read the new history entry. Your draft stays on the page for you to reconsider. Leaving the case clears the draft.
+If you already have the repo, start at the virtual environment step. On Windows PowerShell, use `py -3.11 -m venv .venv` and `.venv\Scripts\Activate.ps1`. Leave `HUMANOVA_CASEWORKER_KEY` and `HUMANOVA_ADVOCATE_KEY` unset for the walkthrough.
 
-### Try the local examples
+Open [Find help](http://127.0.0.1:8000/) or [Caseworker review](http://127.0.0.1:8000/caseworker). Stop the server with Ctrl+C. Each restart clears submitted cases and decisions. After the first load, the form can reopen offline. Checks and reviews require the server.
 
-1. Open the [review portal](http://127.0.0.1:8000/caseworker). Set **District** to **Princes Town** and open `SYNTH-CASE-001`. Expand the adult grant outcome and its Ministry citation.
-2. Choose a role and an action, then give a reason of at least five characters. If you choose **Change a result**, select a programme and a new result. **Case history** records the change. You can still see the first result under **Programme results**.
+### Try the Princes Town case
 
-For **Check a document**, use the [published document examples and results](examples/README.md). Start with the UWI birth certificate or the back of the Elections and Boundaries Commission ID specimen. The guide includes the source links, the PNG preparation command and the expected outcomes for all four document types.
+1. **Find help.** Enter age 25, citizen or legal resident, four years of residence and zero months away. Choose a permanent, severe sight disability and a medical certificate. Enter TT$6,000 annual income and four people at home with adequate income. Answer no to caregiving and previous phone help. Leave existing grants empty.
+2. **See my results.** The adult grant comes first. Open **Rules and sources**. The phone subsidy of up to TT$900 depends on proof of grant receipt. A possible grant match alone cannot establish receipt.
+3. **Ask for a review.** Select Princes Town, then **Check a document first**. Choose **Medical certificate** and upload the [incomplete sample](examples/synthetic_docs/synthetic_medical_cert_missing_sig.png). The warning about a signature, stamp or date leaves the grant result unchanged.
+4. **Return to the review request.** Under **Help at your visit**, choose big letters. Select **Include my latest document check**, then **Prepare my review on this device**. The warning raises review priority. The case excludes the photo, optional name and extracted text.
+5. **Open for reviewer.** Choose the caseworker role and **Ask for more information**. Give a reason and write a message asking for a signed and dated report. Record the decision and choose **Return to applicant**. The applicant sees the message without the reviewer’s internal notes.
 
-The [example data guide](data/README.md) covers the separate offline fixtures and the ten review cases.
+For a quicker check, open `SYNTH-CASE-001` in the [local review portal](http://127.0.0.1:8000/caseworker). Compare the [clear medical certificate](examples/synthetic_docs/synthetic_medical_cert_valid.png) with the incomplete one. The [user guide](docs/user-guide.md) covers voice controls, camera guidance, shared devices and staff review.
+
+### More ways to explore
+
+- [Follow the applicant guide](docs/user-guide.md) to resume a check, print a plan, upload a document or read a reviewer’s reply.
+- [Configure staff review](docs/user-guide.md#configure-staff-review) to work across browsers. [Explore the case list](docs/user-guide.md#work-through-the-case-list) to filter cases, request information or revise a result.
+- [Run the Python examples](examples/python.md) to evaluate a profile on a chosen date and retrieve policy citations offline.
 
 ### Run the tests
 
-Run `pytest -v` for Python checks. With Node.js 24, run `node --test tests/test_*.mjs` for applicant updates, review queue filters and navigation, plain-language guidance, numeric answers, saved settings and drafts, speech, camera framing, automatic capture timing and offline caching.
-
-On this macOS/Anaconda runner, unset its incompatible locale when invoking pytest:
+With the virtual environment active and Node.js 24 installed, run these commands from the repository root.
 
 ```sh
-env -u LC_ALL pytest -v
+python -m pip check
+python -m pytest -q
+node --test tests/test_*.mjs
 ```
 
-This addresses the documented [runner/readline locale issue](https://github.com/openai/codex/issues/14723). On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and use `pytest -v`. Activate the environment in each terminal; use `deactivate` to exit.
+The [standard suite](tests/) checks the rules, policy citations, document reader, voice controls, offline form and review workflow. A separate [set of 26 document tests](examples/README.md) uses 15 published examples. On macOS with an incompatible Anaconda locale, run `env -u LC_ALL python -m pytest -q`.
 
-See [verification notes](docs/technical-note.md#verification-and-next-phases) for the scope of the tests.
+### Optional semantic search
 
-The pinned Haystack, Sentence Transformers, Transformers and PyTorch versions retain CPU support for the workspace's Intel Mac. NumPy stays below 2 for compatibility with that stack. The additional official PyTorch index supplies CPU wheels on Linux/Windows. macOS uses its platform wheel. RapidOCR is pinned to the tested model bundle. FastAPI, Starlette and python-multipart are pinned to the versions tested for in-memory uploads. Review the full resolved environment before a release.
+The default installation searches by words and numbers. To add local MiniLM embeddings, install [the full requirements](requirements.txt) with `python -m pip install -r requirements.txt`. The [retrieval example](examples/python.md#local-citations-and-explanations) covers the model cache and explicit download option.
 
-### Deterministic pre-assessment
+The optional Intel Mac build uses a PyTorch version affected by a [checkpoint-loading advisory](docs/audit-report.md#licensing-and-security-findings). Use a trusted model cache. The [default installation](requirements-demo.txt) runs without PyTorch.
 
-```python
-from src.engine.rules import ApplicantProfile, evaluate_eligibility
+## Deploy the demo
 
-profile = ApplicantProfile(
-    age=25,
-    is_tt_citizen_or_resident=True,
-    years_residing_in_tt=4.0,
-    months_abroad_last_3_years=0.0,
-    medical_absence_exception=False,
-    annual_income_ttd=6000.0,
-    household_size=1,
-    household_income_inadequate=False,
-    disability_type='visual',
-    is_permanent_and_severe=True,
-    has_gmo_or_paediatric_certification=True,
-    existing_grants=[],
-    years_since_last_tatt_device=None,
-    is_caregiver_for_disabled_child=False,
-)
-report = evaluate_eligibility(profile)
-print(report.model_dump_json(indent=2))
+Use a Python 3.11 web service with HTTPS and a single instance. From the project root, set the build command to `python -m pip install -r requirements-demo.txt`. Start one process with the port supplied by the host.
+
+```sh
+python -m uvicorn src.ui.app:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1 --no-access-log
 ```
 
-The evaluator performs no network, file or model calls. This example passes the modeled adult-grant checks and produces a preliminary TATT Option 1 referral. TATT still needs to confirm actual disability-grant receipt.
+Check that `/` and `/caseworker` open and that `GET /api/review-mode` returns `{"mode":"local"}` for the walkthrough. Keep the demo on synthetic data. Review [staff access](docs/user-guide.md#configure-staff-review) and [pilot requirements](docs/technical-note.md#deployment-beyond-the-demo) before wider use.
 
-### Local citations and explanations
+## Directory structure
 
-```python
-from src.rag.pipeline import PolicyCitationRetriever
+The [rules](src/engine/), [policy retrieval](src/rag/), [document checker](src/ocr/) and [review queue](src/caseworker/) are separate Python modules. [FastAPI](src/ui/app.py) serves the browser interface and the API.
 
-retriever = PolicyCitationRetriever(offline=True)
-citations = retriever.retrieve_citations('What are the age and residence rules for the adult disability grant?', top_k=3)
-print(retriever.retrieval_mode)  # embedding or lexical
-print(retriever.explain('How does the TATT TT$900 subsidy work?'))
-```
-
-The default `offline=True` uses CPU embeddings only when `sentence-transformers/all-MiniLM-L6-v2` is already available locally. Otherwise it falls back to deterministic lexical retrieval. It never downloads a model by default. The default cache is `.cache/huggingface/`; existing Hugging Face cache settings are respected.
-
-To explicitly permit downloading the public model, use `PolicyCitationRetriever(offline=False)`. The [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) declares Apache-2.0. Retrieval uses Haystack's in-memory document store, document/text embedders and embedding retriever; model failures also fall back to lexical search. `embedding_error` records the fallback reason.
-
-`retrieve_citations()` preserves the corpus text and metadata, adding a ranking score. `explain()` returns those project-authored summaries with attribution. They are **not verbatim government quotations**. An optional `local_llm(query, citations)` callable can add a labeled draft; failures return the extractive explanation and the original citations remain included.
-
-## Directory Structure
+<details>
+<summary>Explore the repository tree</summary>
 
 ```text
 .
 ├── .agents/mcp_config.json
 ├── .gitignore
 ├── LICENSE
+├── Problem and solution.txt
 ├── README.md
+├── constraints-ocr.txt
+├── requirements-demo.txt
 ├── requirements.txt
 ├── pytest.ini
-├── assets/.gitkeep
+├── assets/humanova-captioned.mp4
+├── scripts/build-brief.cjs
 ├── data/
 │   ├── .gitkeep
 │   ├── policy_corpus.json
@@ -185,13 +164,25 @@ To explicitly permit downloading the public model, use `PolicyCitationRetriever(
 │   └── synthetic_generator.py
 ├── examples/
 │   ├── README.md
+│   ├── python.md
 │   ├── prepare_public_documents.py
 │   ├── test_public_documents.py
 │   └── synthetic_docs/  (four offline test fixtures)
 ├── docs/
 │   ├── .gitkeep
+│   ├── LICENSE-DOCS
+│   ├── attribution.md
+│   ├── audit-report.md
+│   ├── community-feedback.md
+│   ├── community-feedback/  (participant recording)
+│   ├── demo-script.md
+│   ├── demo.en.srt
+│   ├── project-summary.md
+│   ├── screen-reader-walkthrough.md
+│   ├── solution-brief.md
 │   ├── solution-brief.pdf
 │   ├── technical-note.md
+│   ├── user-guide.md
 │   └── responsible-ai.md
 ├── src/
 │   ├── engine/{__init__.py,rules.py}
@@ -209,6 +200,9 @@ To explicitly permit downloading the public model, use `PolicyCitationRetriever(
     ├── test_applicant_review.mjs
     ├── test_action_plan.mjs
     ├── test_review_queue.mjs
+    ├── test_easy_read.mjs
+    ├── test_easy_read_contract.py
+    ├── test_programme_details.mjs
     ├── test_e2e_flow.py
     ├── test_environment.py
     ├── test_rules.py
@@ -223,57 +217,36 @@ To explicitly permit downloading the public model, use `PolicyCitationRetriever(
     └── test_framing.mjs
 ```
 
-The MCP file defines an optional filesystem-server launch command and agent preferences. Starting the application does not start an MCP server.
+The optional MCP configuration is independent of the application server.
+
+</details>
 
 ## Third-Party License Attribution Table
 
-The table lists the direct dependencies in the tested environment. Preserve upstream license, copyright and NOTICE files when redistributing software. Binary wheels and transitive dependencies can carry additional notices.
+Humanova uses [Apache 2.0 for code](LICENSE) and [CC BY 4.0 for original documentation, templates and synthetic examples](docs/LICENSE-DOCS). Third-party materials and participant recordings retain their own rights.
 
-| Package | Version | License |
+The [attribution inventory](docs/attribution.md) lists all 85 distributions in the audited environment, the [OCR and retrieval models](docs/attribution.md#models-and-data), the [licence terms for bundled binaries](docs/attribution.md#binary-redistribution) and [versions from a clean installation](docs/attribution.md#fresh-demo-installation).
+
+<details>
+<summary>View the 14 direct dependencies and their licences</summary>
+
+The 31 December 2026 audit on Intel macOS covered the 11 packages in [requirements-demo.txt](requirements-demo.txt) and three optional packages in [requirements.txt](requirements.txt). Package names link to source code and versions link to release records.
+
+| Upstream source | Installed release | Project license |
 | --- | --- | --- |
-| [haystack-ai](https://pypi.org/project/haystack-ai/2.14.0/) | 2.14.0 | Apache-2.0 |
-| [sentence-transformers](https://pypi.org/project/sentence-transformers/3.4.1/) | 3.4.1 | Apache-2.0 |
-| [transformers](https://pypi.org/project/transformers/4.48.3/) | 4.48.3 | Apache-2.0 |
-| [torch](https://pypi.org/project/torch/2.2.2/) | 2.2.2 | BSD-3-Clause |
-| [numpy](https://pypi.org/project/numpy/1.26.4/) | 1.26.4 | BSD-3-Clause |
-| [rapidocr-onnxruntime](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) | 1.4.4 | Apache-2.0 |
-| [httpx2](https://pypi.org/project/httpx2/2.18.1/) | 2.18.1 | BSD-3-Clause |
-| [fastapi](https://pypi.org/project/fastapi/0.168.0/) | 0.168.0 | MIT |
-| [starlette](https://pypi.org/project/starlette/1.10.0/) | 1.10.0 | BSD-3-Clause |
-| [uvicorn](https://pypi.org/project/uvicorn/0.56.0/) | 0.56.0 | BSD-3-Clause |
-| [pydantic](https://pypi.org/project/pydantic/2.14.4/) | 2.14.4 | MIT |
-| [pytest](https://pypi.org/project/pytest/9.2.0/) | 9.2.0 | MIT |
-| [python-multipart](https://pypi.org/project/python-multipart/0.0.34/) | 0.0.34 | Apache-2.0 |
-| [pillow](https://pypi.org/project/pillow/13.0.0/) | 13.0.0 | MIT-CMU |
+| [haystack-ai](https://github.com/deepset-ai/haystack) | [2.14.0](https://pypi.org/project/haystack-ai/2.14.0/) | Apache-2.0 |
+| [sentence-transformers](https://github.com/huggingface/sentence-transformers) | [3.4.1](https://pypi.org/project/sentence-transformers/3.4.1/) | Apache-2.0 |
+| [transformers](https://github.com/huggingface/transformers) | [4.48.3](https://pypi.org/project/transformers/4.48.3/) | Apache-2.0 |
+| [torch](https://github.com/pytorch/pytorch) | [2.2.2](https://pypi.org/project/torch/2.2.2/) | BSD-3-Clause |
+| [numpy](https://github.com/numpy/numpy) | [1.26.4](https://pypi.org/project/numpy/1.26.4/) | BSD-3-Clause |
+| [rapidocr-onnxruntime](https://github.com/RapidAI/RapidOCR) | [1.4.4](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) | Apache-2.0 |
+| [fastapi](https://github.com/fastapi/fastapi) | [0.168.0](https://pypi.org/project/fastapi/0.168.0/) | MIT |
+| [starlette](https://github.com/Kludex/starlette) | [1.10.0](https://pypi.org/project/starlette/1.10.0/) | BSD-3-Clause |
+| [python-multipart](https://github.com/Kludex/python-multipart) | [0.0.34](https://pypi.org/project/python-multipart/0.0.34/) | Apache-2.0 |
+| [uvicorn](https://github.com/Kludex/uvicorn) | [0.56.0](https://pypi.org/project/uvicorn/0.56.0/) | BSD-3-Clause |
+| [pydantic](https://github.com/pydantic/pydantic) | [2.14.4](https://pypi.org/project/pydantic/2.14.4/) | MIT |
+| [pytest](https://github.com/pytest-dev/pytest) | [9.2.0](https://pypi.org/project/pytest/9.2.0/) | MIT |
+| [httpx2](https://github.com/pydantic/httpx2) | [2.18.1](https://pypi.org/project/httpx2/2.18.1/) | BSD-3-Clause |
+| [pillow](https://github.com/python-pillow/Pillow) | [13.0.0](https://pypi.org/project/pillow/13.0.0/) | MIT-CMU |
 
-The optional MiniLM weights have a separate Apache-2.0 model license. Corpus passages are project-authored factual summaries with official-source links; citing an original publication does not relicense it under Apache-2.0.
-
-RapidOCR uses the standard PP-OCRv4 detector and recognizer and the mobile v2.0 orientation classifier supplied with its wheel. Their hashes match the [RapidOCR model registry](https://github.com/RapidAI/RapidOCR/blob/main/python/rapidocr/default_models.yaml). The [model license and attribution statement](https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md) credits PaddleOCR and covers these weights under Apache-2.0. The service uses local ONNX Runtime inference and loads no OpenRAIL-M lite weights.
-
-### OCR runtime dependencies
-
-The tested RapidOCR installation also resolves the following packages in addition to NumPy and Pillow above. The repository distributes source code and dependency references. The Python environment, binary wheels and weights are excluded.
-
-| Package | Version | License |
-| --- | --- | --- |
-| onnxruntime | 1.16.3 | MIT, with `ThirdPartyNotices.txt` |
-| [opencv-python](https://pypi.org/project/opencv-python/4.9.0.80/) | 4.9.0.80 | MIT wrapper, Apache-2.0 OpenCV, bundled FFmpeg under LGPL-2.1 |
-| Shapely | 2.2.0 | BSD-3-Clause, bundled [GEOS](https://libgeos.org/) under LGPL-2.1 |
-| pyclipper | 1.4.0 | MIT |
-| PyYAML | 6.0.4 | MIT |
-| six | 1.17.0 | MIT |
-| [tqdm](https://github.com/tqdm/tqdm/blob/master/LICENCE) | 4.70.1 | MPL-2.0 and MIT |
-
-Before packaging a binary or container, review its actual libraries and license files, including OpenCV’s `LICENSE-3RD-PARTY.txt` and Shapely’s `LICENSE_GEOS`. Bundled libraries can differ by platform.
-
-## Disclaimers & Responsible AI Statement
-
-This independent hackathon project claims no government or TATT affiliation or endorsement. The prototype cannot award grants, guarantee payment or device availability, or replace professional and caseworker judgment.
-
-The [Ministry’s adult grant guidance](https://www.social.gov.tt/disability-assistance-grant-adults/) requires applicants to be 18 or older and to have lived in T&T for the 3 years immediately before applying. We rechecked this guidance on **2026-12-30**. The other policy summaries record checks on **2026-12-15**. The historical 90-day processing estimate carries no guarantee. See the [technical note](docs/technical-note.md#corpus-provenance-and-corrections) for sources.
-
-The profile cannot verify guardian eligibility, another child's similar-benefit amount, programme-specific certification, inability to earn, an official household Means Test, or receipt of a newly identified grant. Review triggers and explanatory notes keep these limitations visible. Outputs must remain preliminary until the responsible authority checks the evidence.
-
-Keep real applicant records, identification and medical documents, credentials and secrets out of the repository. Check hosting, logs, access, retention, deletion and correction procedures before wider deployment. Haystack and Hugging Face telemetry are disabled by the retrieval module.
-
-`.venv/`, local caches, `.env` and source PDFs are ignored; the authored `docs/solution-brief.pdf` is an exception. An ignore rule does not establish permission to use or publish a document.
+</details>

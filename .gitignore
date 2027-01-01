@@ -9,6 +9,10 @@ __pycache__/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Source PDFs and local caches
 docs/*.pdf
@@ -23,6 +27,7 @@ htmlcov/
 .coverage.*
 
 # Build artifacts and temporary files
+node_modules/
 build/
 dist/
 *.egg-info/
@@ -35,3 +40,4 @@ temp/
 
 # Local project planning
 /Phases of this project.txt
+/phase 5.txt

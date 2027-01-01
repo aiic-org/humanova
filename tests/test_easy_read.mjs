@@ -110,7 +110,7 @@ test("a child sees every reason for no match, with adult paperwork kept out of n
 
 test("payment and application information stays separate from checks and reasons for no match", () => {
   const reason = "Minor Disability Assistance requires age under 18.";
-  const note = "The fixed minor grant rate is TT$1,500 monthly; submit the application and qualifying medical report to a Local Board Office.";
+  const note = "Submit the application and qualifying medical report to a Local Board Office.";
   const check = "The profile cannot establish permanent residence, an eligible parent/guardian aged 18+, or whether another similar child benefit exceeds TT$1,500; verify these before award.";
   const item = {programme_code: "DAGM", status: "ELIGIBLE", reasons: [note, check], missing_requirements: []};
   const match = easyDecision(item);

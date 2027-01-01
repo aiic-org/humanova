@@ -1,10 +1,10 @@
 # Humanova screen-reader walkthrough
 
-This historical test predates the single-press microphone and changes to review access. Current submissions receive a `CASE-` reference. The ten local examples retain their `SYNTH-CASE-` references. See [the current instructions](../README.md#human-review) for local and staff review.
+On 20 December 2026, I used **Orca 43.1 and Firefox ESR 153.9.0** to complete all five steps of a fictional eligibility check, request a human review and record decisions on the case. I also followed the camera prompts and replaced an unreadable upload with a sample certificate.
 
-On 20 December 2026, I completed a fictional intake, requested a human review and recorded decisions on the resulting case using **Orca 43.1 and Firefox ESR 153.9.0**. I also used the document checker, including its guided camera, an unreadable upload and a replacement certificate.
+I sent keyboard commands to Firefox on an isolated Linux desktop and checked Orca’s speech log for the words and sequence of each announcement. The excerpts below come from that log. Audio went to a silent device, so the [follow-up tasks](#follow-up-with-screen-reader-users) include listening checks. Humanova’s **Listen** control works separately from Orca.
 
-I sent keyboard commands to Firefox on an isolated Linux desktop and inspected Orca’s speech output log. The excerpts below are phrases Orca generated. Audio went to a silent device, so this test did not assess pronunciation, volume, interruptions or how the pacing felt to a listener. The app’s **Listen** feature is separate from Orca.
+**Trying this today?** The [user guide](user-guide.md) covers the single-press microphone and [local and staff review](user-guide.md#human-review). New submissions now use `CASE-` references. The ten local examples keep their `SYNTH-CASE-` references.
 
 ## What the reader announced
 
@@ -15,7 +15,7 @@ I sent keyboard commands to Firefox on an isolated Linux desktop and inspected O
 | Select No | In browse mode, I pressed R to move from Yes to No on the citizenship question and Space to choose it. When I returned with Shift+Tab, Orca said “No.” and “selected radio button”. Continue led to step 2. |
 | Complete all five steps | I followed the medical absence question after entering seven months abroad and the elapsed-years question after selecting a previous device. After retesting the step transition, Orca said “Where you live heading level 2.” and “Step 2 of 5.” once each. |
 | Review eligibility | Orca read “We found 2 possible matches. An officer must confirm your eligibility.” I navigated all four programme headings, including the Easy Read outcomes “You may qualify” and “No match for now”. |
-| Inspect reasons and evidence | Tab distinguished “Reasons and sources for Adult Disability Assistance” from the other three disclosures. I expanded a disclosure and reached the named policy links. External government pages were outside this test. |
+| Inspect reasons and evidence | Tab distinguished “Reasons and sources for Adult Disability Assistance” from the other three disclosures. I expanded a disclosure and reached the named policy links. |
 | Use the guided camera | I turned **Speak directions aloud** off. With a simulated camera, Orca said “Aim at the centre.” and “I can’t find the page. Use a light page on a dark surface.” After **Take photo now**, Orca announced “Photo ready. Camera off. heading level 3.” and “Choose Check document to send it or use the camera again to retake it.” before my next keystroke. |
 | Recover from an upload error | Orca read “Photo of the document” once on focus. I used Firefox’s file chooser to select a malformed image. Orca read the retry instructions when focus returned to the chooser. I replaced the file with the synthetic medical certificate missing a signature. Heading and list navigation exposed “Check the photo again” and “signature, stamp or date.” |
 | Request a review | I selected **Screen reader** as a visit accommodation. Orca announced the reference for the new synthetic case. I followed its link and heard “Screen reader” under **Requested accommodations**. |
@@ -34,12 +34,18 @@ I sent keyboard commands to Firefox on an isolated Linux desktop and inspected O
 
 ## Separate browser checks
 
-The final headless Chrome run covered **42 citizen states and 20 caseworker states**. Axe-core 4.14.1 returned zero violations under the WCAG A and AA tags tested. The keyboard runs recorded 271 citizen focus events and 135 caseworker focus moves. Neither run reported JavaScript errors.
+The December walkthrough also covered **42 applicant and 20 caseworker interface states** in headless Chrome. Axe-core 4.14.1 reported **zero violations** under the WCAG A and AA tags tested. The keyboard runs recorded 271 applicant focus events and 135 caseworker focus moves, with zero JavaScript errors.
 
-The Chrome checks included simulated microphone entry and denial, camera permission denial, off-centre guidance, automatic and manual capture, real OCR on synthetic images, offline retry and reload, reset, narrow layouts, contrast controls, all four officer actions, slow requests and failed requests. These are separate from the Orca walkthrough. The Python suite passed 180 tests and the JavaScript suite passed 21.
+Chrome checks covered simulated microphone input and permission denial, camera permission denial, off-centre guidance, automatic and manual capture, OCR on synthetic images, offline retry and reload, reset, narrow layouts, contrast controls, all four officer actions, slow requests and failed requests. At the time, 180 Python and 21 JavaScript tests passed. See the [release audit](audit-report.md#verification-results) for the current test results.
 
-Axe could not resolve the contrast of the country label, title and introduction over the background artwork. I compared screenshots with and without the text. The lowest sampled ratio across the standard-colour eligibility and Easy Read document headers was 6.97:1. At 320 CSS pixels wide with 200% text and high contrast enabled, I scrolled each of the three elements into full view and measured 21:1 for each.
+To measure contrast over the background artwork, I compared screenshots with and without the country label, title and introduction. This covered the three elements Axe could not assess. The lowest sampled ratio across the standard-colour eligibility and Easy Read document headers was **6.97:1**. At 320 CSS pixels wide with 200% text and high contrast enabled, I scrolled each element into full view and measured **21:1** for all three.
 
 ## Follow-up with screen-reader users
 
-Invite blind users to try the tasks with audio enabled on a real phone and desktop. Check the pacing of Samantha’s 0.7× narration, taking and replacing a photo, finding the requested accommodation and checking a saved decision. Repeat with VoiceOver, NVDA and TalkBack on their respective platforms. This walkthrough does not establish WCAG conformance.
+Read [what six blind and visually impaired people in T&T said after using Humanova independently](community-feedback.md). For the next round, invite users to repeat these tasks with audio on, using VoiceOver, NVDA and TalkBack on their respective platforms.
+
+- Listen for clear pronunciation, comfortable volume and interruptions. Check the pace of Samantha’s 0.7× narration.
+- Take a photo, replace it and find the feedback on the new image.
+- Request help for an office visit, find the request in the case and check a saved decision.
+
+The [accessibility assessment](responsible-ai.md#inclusion-and-accessibility) explains how these checks support the WCAG 2.2 AA target.

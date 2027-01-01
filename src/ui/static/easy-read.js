@@ -141,7 +141,7 @@ const programmeChecks = new Map([
   ["The profile cannot establish permanent residence, an eligible parent/guardian aged 18+, or whether another similar child benefit exceeds TT$1,500; verify these before award.",
     "The child must live in T&T permanently.\n" +
     "The parent or legal guardian must be at least 18 and a citizen or resident.\n" +
-    "The child cannot get this grant if another similar benefit pays more than TT$1,500 a month for them."],
+    "If another similar benefit pays more than TT$1,500 a month for the child, ask the Local Board to check the limit."],
   ["A child can be supported through an eligible adult custodian's application.",
     "An adult who has care of the child can apply for them. The Board checks whether the adult meets the rules."],
   ["Declared caregiver route: the Local Board must verify the qualifying parent/guardian/custodian relationship or inability to earn while caring for the child.",
@@ -159,8 +159,8 @@ const programmeChecks = new Map([
 ]);
 
 const programmeNotes = new Map([
-  ["The fixed minor grant rate is TT$1,500 monthly; submit the application and qualifying medical report to a Local Board Office.",
-    "The grant pays TT$1,500 a month. A parent or legal guardian takes the form and the child’s medical report to a Local Board office."],
+  ["Submit the application and qualifying medical report to a Local Board Office.",
+    "A parent or legal guardian takes the form and the child’s medical report to a Local Board office."],
   ["The one-time subsidy is up to TT$900; the applicant pays any remaining device cost.",
     "If TATT approves, it pays up to TT$900 once towards the phone. You pay the rest."],
   ["Applications may be submitted remotely by email or WhatsApp for TATT verification.",

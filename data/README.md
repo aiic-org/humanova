@@ -1,14 +1,20 @@
 # Synthetic demonstration data
 
-All ten personas in [synthetic_personas.json](synthetic_personas.json) and all four [mock documents](../examples/synthetic_docs/) are **100% synthetic**. They contain no real MSDFS or TATT applicant records, national IDs, signatures, passwords, names or addresses. District names are geographic labels. The separate policy corpus describes public guidance.
+Use [ten fictional applicants](synthetic_personas.json) and [four watermarked documents](../examples/synthetic_docs/) to test programme rules, document feedback and human review without using anyone’s personal records. The profiles use real T&T district names. The [policy corpus](policy_corpus.json) links the guidance to its public sources.
 
-From the project root with the project dependencies installed, run
+## Rebuild the examples
+
+After [setup](../README.md#run-locally), run this command from the project root.
 
 ```sh
 .venv/bin/python data/synthetic_generator.py
 ```
 
-The generator uses seed 42 and overwrites only the JSON file and the four named PNGs. Use the same Python and Pillow versions for byte-for-byte reproduction. Local review starts with these ten examples. Staff review starts empty. Submitted cases and officer notes stay in process memory and disappear on restart. The generator never reads them.
+The [generator](synthetic_generator.py) uses seed 42 and overwrites only the JSON file and the four named PNGs. Use the same Python and Pillow versions for byte-for-byte reproduction. The generator works independently of submitted cases and officer notes.
+
+## Find a case
+
+Local review starts with these ten examples. Match the last three digits of a profile to its case in the [review portal](../docs/user-guide.md#try-the-local-examples). For example, `SYNTH-TT-001` opens as `SYNTH-CASE-001`. Staff review starts with an empty queue.
 
 | Synthetic ID suffix | Scenario |
 | --- | --- |
@@ -23,7 +29,11 @@ The generator uses seed 42 and overwrites only the JSON file and the four named 
 | 009 | Seven months away for medical treatment |
 | 010 | Single-person household needing a Means Test and passbook review |
 
-The passbook flag in case 010 is a simulated check. The four PNGs below show how **Check a document** handles clear, blurry and incomplete documents. Each is stamped **SYNTHETIC TEST DOCUMENT - NOT VALID ID**.
+Case 010 simulates a passbook check where the reader misses the account holder’s name.
+
+## Compare document results
+
+Open **Check a document** and try these four images to compare clear, blurry and incomplete documents. Each carries the watermark **SYNTHETIC TEST DOCUMENT - NOT VALID ID**.
 
 | File | Optional name token | Expected result |
 | --- | --- | --- |
@@ -32,4 +42,4 @@ The passbook flag in case 010 is a simulated check. The four PNGs below show how
 | `synthetic_medical_cert_missing_sig.png` | SAMPLE ALPHA | Missing signature, stamp or date |
 | `synthetic_birth_cert_valid.png` | SAMPLE BETA | Pass |
 
-The app processes your own documents in memory. See [review access and retention](../docs/responsible-ai.md#human-review-and-accountability) for what a reviewer can see.
+Humanova processes uploads in memory. Restarting the server clears submitted cases and officer notes. See [review access and retention](../docs/responsible-ai.md#human-review-and-accountability) for what a reviewer can see.

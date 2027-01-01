@@ -5,24 +5,29 @@
     "agency": "Ministry of Social Development and Family Services (MSDFS)",
     "section": "Adult grant eligibility; application and Local Board review",
     "url": "https://www.social.gov.tt/disability-assistance-grant-adults/",
-    "content": "The adult Disability Assistance Grant covers citizens and legal residents aged 18 or older who have lived in Trinidad and Tobago for the 3 years immediately before applying. Absences during those years must total no more than 6 months; the Ministry's 2023 guide provides an exception for medical treatment. Annual income must be at or below TT$12,000. A Government Medical Officer must certify permanent disability preventing a livelihood, and the Local Public Assistance Board assesses and decides applications. The 2023 guide publishes TT$2,000 monthly. An older Ministry brochure describes processing of social assistance grants as taking up to 90 days.",
+    "content": "The adult Disability Assistance Grant covers citizens and legal residents aged 18 or older who have lived in Trinidad and Tobago for the 3 years immediately before applying. Absences during those years must total no more than 6 months; the Ministry's 2023 guide provides an exception for medical treatment. Annual income must be at or below TT$12,000. A Government Medical Officer must certify permanent disability preventing a livelihood, and the Local Public Assistance Board assesses and decides applications. The monthly grant rises from TT$2,000 to TT$2,250 on 1 January 2027 under the Finance (No. 2) Act 2026. An older Ministry brochure describes processing of social assistance grants as taking up to 90 days.",
     "supporting_urls": [
       "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=6",
-      "https://www.social.gov.tt/wp-content/uploads/2020/10/Social-Assistance-Grants.pdf#page=1"
+      "https://www.social.gov.tt/wp-content/uploads/2020/10/Social-Assistance-Grants.pdf#page=1",
+      "https://printery.gov.tt/e-gazette/2026/Acts/Act%20No.%2028%20%20of%202026%20-%20The%20Finance%20%28No.%202%29%20Act%2C%202026.pdf#page=7",
+      "https://printery.gov.tt/e-gazette/2026/Acts/Act%20No.%2028%20%20of%202026%20-%20The%20Finance%20%28No.%202%29%20Act%2C%202026.pdf#page=46"
     ],
-    "checked_at": "2026-12-30",
-    "source_notes": "Project-authored factual summary, not a verbatim Ministry quotation or an official eligibility decision. The webpage supplies the main criteria; the 2023 guide supplies the medical-treatment exception and TT$2,000 amount. The 90-day statement is historical service guidance, not a current guarantee or statutory deadline. Published source presence was checked on the stated date; benefit availability and final approval require official confirmation."
+    "checked_at": "2026-12-31",
+    "source_notes": "Project-authored summary. The Ministry webpage supplies the criteria and the 2023 guide gives the medical-treatment exception. The older downloadable application form differs on age and residence. Its wording does not affect the check. Sections 7 and 21(1) of the Finance (No. 2) Act 2026 set the new rates and start date. The 90-day estimate is historical, with no guarantee."
   },
   {
     "id": "msdfs-minor-disability-assistance",
-    "title": "Disability Assistance Grant (Minors): eligibility and TT$1,500 rate",
+    "title": "Disability Assistance Grant (Minors): eligibility and monthly rates",
     "agency": "Ministry of Social Development and Family Services (MSDFS)",
     "section": "Children's eligibility, medical certification, income and application",
     "url": "https://www.social.gov.tt/disability-assistance-grant-minors/",
-    "content": "The minor Disability Assistance Grant pays a fixed TT$1,500 each month for a child under 18 with a severe or complete disability that is permanent. Certification may be by a paediatrician, a public-health doctor authorized by the Chief Medical Officer, or an eligible registered private paediatric specialist. The child must be a citizen or legal resident living permanently in Trinidad and Tobago. The applying parent or legal guardian must be at least 18 and a citizen or resident. A similar monthly benefit exceeding TT$1,500 paid for the child prevents eligibility. Submit the application and certified medical report to a Local Board Office.",
-    "supporting_urls": [],
-    "checked_at": "2026-12-15",
-    "source_notes": "Project-authored factual summary. Guardian eligibility, permanent residence and the amount of any similar benefit need verification; grant-name strings alone cannot establish those facts. The requested prototype profile does not capture every published requirement."
+    "content": "The minor Disability Assistance Grant covers a child under 18 with a severe or complete disability that is permanent. The monthly grant rises from TT$1,500 to TT$1,750 on 1 January 2027 under the Finance (No. 2) Act 2026. Certification may be by a paediatrician, a public-health doctor authorized by the Chief Medical Officer, or an eligible registered private paediatric specialist. The child must be a citizen or legal resident living permanently in Trinidad and Tobago. The applying parent or legal guardian must be at least 18 and a citizen or resident. The Ministry lists a separate limit of TT$1,500 a month for a similar benefit paid for the child. Ask the Local Board to confirm that limit. Submit the application and certified medical report to a Local Board Office.",
+    "supporting_urls": [
+      "https://printery.gov.tt/e-gazette/2026/Acts/Act%20No.%2028%20%20of%202026%20-%20The%20Finance%20%28No.%202%29%20Act%2C%202026.pdf#page=7",
+      "https://printery.gov.tt/e-gazette/2026/Acts/Act%20No.%2028%20%20of%202026%20-%20The%20Finance%20%28No.%202%29%20Act%2C%202026.pdf#page=46"
+    ],
+    "checked_at": "2026-12-31",
+    "source_notes": "Project-authored summary. Sections 7 and 21(1) of the Finance (No. 2) Act 2026 change the grant amount. The Ministry webpage still shows the earlier amount. The Board must verify the separate similar-benefit limit, guardian eligibility and permanent residence. The profile does not capture these facts."
   },
   {
     "id": "msdfs-public-assistance",
@@ -35,7 +40,7 @@
       "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=7",
       "https://social.gov.tt/wp-content/uploads/2023/09/Guide-for-Social-Services-PART-1-2023.pdf#page=17"
     ],
-    "checked_at": "2026-12-15",
+    "checked_at": "2026-12-31",
     "source_notes": "Project-authored factual summary focused on disability and caregiver routes, not an exhaustive list of Public Assistance categories. A self-reported inadequate-income flag does not substitute for the Ministry's means test."
   },
   {
@@ -48,8 +53,8 @@
     "supporting_urls": [
       "https://tatt.org.tt/wp-content/uploads/2025/10/Universal-Service-Initiative-for-PwDs-Implementation-Plan-Jan-2025.pdf"
     ],
-    "checked_at": "2026-12-15",
-    "source_notes": "Project-authored factual summary; the official webpage was readable through its search index while direct opening failed. The official 2025 plan confirms disability-grant Option 1, the four-year period, and remote processing. A prototype finding that someone meets DAGA or DAGM criteria is not proof that they already receive that grant: new cross-qualification is a preliminary referral pending grant receipt and TATT verification. Physical device collection can still involve an authorized retailer."
+    "checked_at": "2026-12-31",
+    "source_notes": "Project-authored summary. The live TATT page confirmed the email address and four WhatsApp numbers in a browser. The official 2025 plan confirms disability-grant Option 1, the four-year period, and remote processing. A prototype finding that someone meets DAGA or DAGM criteria is not proof that they already receive that grant: new cross-qualification is a preliminary referral pending grant receipt and TATT verification. Physical device collection can still involve an authorized retailer."
   },
   {
     "id": "national-policy-social-protection",

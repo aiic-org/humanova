@@ -1,0 +1,192 @@
+1
+00:00:00,000 --> 00:00:05,200
+Imagine you’re twenty-five
+and you live in Princes Town.
+
+2
+00:00:05,200 --> 00:00:08,000
+You’re looking into a disability grant.
+
+3
+00:00:08,000 --> 00:00:12,000
+The Ministry’s website says
+the minimum age is eighteen.
+
+4
+00:00:12,000 --> 00:00:15,600
+You open the form on that very page.
+
+5
+00:00:15,600 --> 00:00:17,800
+It says forty.
+
+6
+00:00:17,800 --> 00:00:20,000
+Would you keep going?
+
+7
+00:00:20,000 --> 00:00:22,400
+That contradiction is real.
+
+8
+00:00:22,400 --> 00:00:27,600
+We built Humanova for the person
+who’s about to close that page.
+
+9
+00:00:27,600 --> 00:00:32,000
+Humanova helps people with disabilities
+in Trinidad and Tobago
+
+10
+00:00:32,000 --> 00:00:37,000
+find out what support they could get
+and how to apply.
+
+11
+00:00:37,000 --> 00:00:39,800
+Let’s say you have low vision.
+
+12
+00:00:39,800 --> 00:00:43,800
+You can enlarge the text,
+turn on high contrast,
+
+13
+00:00:43,800 --> 00:00:48,000
+or listen to the questions
+and answer entirely by voice.
+
+14
+00:00:48,000 --> 00:00:51,800
+Humanova checks your answers
+against four programmes
+
+15
+00:00:51,800 --> 00:00:55,200
+and builds your personal action plan.
+
+16
+00:00:55,200 --> 00:01:00,400
+Your plan starts with a checklist
+for the disability grant.
+
+17
+00:01:00,400 --> 00:01:03,600
+Humanova follows the Ministry’s guidance,
+
+18
+00:01:03,600 --> 00:01:09,200
+which sets the minimum age at eighteen
+and requires three years of residence.
+
+19
+00:01:09,200 --> 00:01:14,000
+At twenty-five, with four years
+living here, you pass both checks.
+
+20
+00:01:14,000 --> 00:01:19,200
+Under “Rules and sources”, you can see
+the guidance for yourself.
+
+21
+00:01:19,200 --> 00:01:25,600
+We’ve made the code and tests open source
+so anyone can check our work.
+
+22
+00:01:25,600 --> 00:01:29,000
+The Local Board decides
+on your application.
+
+23
+00:01:29,000 --> 00:01:32,400
+And here’s something
+you might have missed.
+
+24
+00:01:32,400 --> 00:01:35,200
+If you start receiving the grant,
+
+25
+00:01:35,200 --> 00:01:40,000
+you could get up to nine hundred dollars
+towards a phone.
+
+26
+00:01:40,000 --> 00:01:43,800
+Before you make the trip
+to the Local Board,
+
+27
+00:01:43,800 --> 00:01:46,000
+there’s one more question.
+
+28
+00:01:46,000 --> 00:01:48,400
+Is your paperwork ready?
+
+29
+00:01:48,400 --> 00:01:54,000
+Humanova’s AI reads the printed text
+on this sample medical report.
+
+30
+00:01:54,000 --> 00:02:00,000
+The photo’s clear, but the AI can’t find
+the section where the doctor signs.
+
+31
+00:02:00,000 --> 00:02:05,600
+It might have missed something,
+so you ask for a human review.
+
+32
+00:02:05,600 --> 00:02:10,400
+You request large print
+and choose to share the warning.
+
+33
+00:02:10,400 --> 00:02:14,000
+The photo stays out of your case file.
+
+34
+00:02:14,000 --> 00:02:17,600
+The reviewer replies on the same device.
+
+35
+00:02:17,600 --> 00:02:22,400
+“Please ask the doctor to sign
+and date the report.”
+
+36
+00:02:22,400 --> 00:02:27,000
+You came here wondering
+if you had to wait fifteen years.
+
+37
+00:02:27,000 --> 00:02:30,000
+Now you know what to do today.
+
+38
+00:02:30,000 --> 00:02:32,600
+Six blind and visually impaired people
+
+39
+00:02:32,600 --> 00:02:36,000
+from the Trinidad and Tobago
+Blind Welfare Association
+
+40
+00:02:36,000 --> 00:02:38,200
+tried Humanova independently.
+
+41
+00:02:38,200 --> 00:02:41,000
+Afterwards, they had a question for us.
+
+42
+00:02:41,000 --> 00:02:45,000
+Could they keep using it
+after the hackathon?

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Pure, preliminary navigation checks against the reviewed policy corpus.
+"""Preliminary navigation checks against the reviewed policy corpus.
 
 An ``ELIGIBLE`` result means the supplied profile passes the modeled checks. It
 is not a grant award: the Local Board or TATT verifies evidence and decides the
@@ -11,6 +11,7 @@ These limitations remain visible in reasons and caseworker review triggers.
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta, timezone
 import re
 from typing import Literal
 
@@ -116,6 +117,9 @@ _TATT_CHANNELS = (
     "https://tatt.org.tt/universal-service/persons-with-disabilities-initiative/",
 )
 _PUBLIC_ASSISTANCE_RATES = {1: 1300, 2: 1550, 3: 1750, 4: 1900}
+# Finance (No. 2) Act 2026, sections 7 and 21(1). Only the payout changes.
+_DAG_INCREASE = date(2027, 1, 1)
+_TT_TIME = timezone(timedelta(hours=-4))
 
 
 def _decision(
@@ -144,10 +148,13 @@ def _decision(
     )
 
 
-def evaluate_eligibility(profile: ApplicantProfile) -> EligibilityReport:
-    """Evaluate four programmes without I/O, model calls, or profile mutation."""
+def evaluate_eligibility(profile: ApplicantProfile, *, as_of: date | None = None) -> EligibilityReport:
+    """Use the T&T assessment date for rates. Supply as_of to replay the change."""
     if not isinstance(profile, ApplicantProfile):
         raise TypeError("profile must be an ApplicantProfile")
+
+    assessment_date = as_of if as_of is not None else datetime.now(_TT_TIME).date()
+    adult_rate, minor_rate = (2250, 1750) if assessment_date >= _DAG_INCREASE else (2000, 1500)
 
     review: list[str] = []
     if not profile.has_gmo_or_paediatric_certification:
@@ -185,7 +192,7 @@ def evaluate_eligibility(profile: ApplicantProfile) -> EligibilityReport:
             0, "You must be 18 or older and have lived in T&T for the 3 years immediately before applying."
         )
     adult = _decision(
-        "DAGA", "MSDFS Disability Assistance Grant (Adults)", 2000,
+        "DAGA", "MSDFS Disability Assistance Grant (Adults)", adult_rate,
         adult_blockers, adult_missing, adult_context, _LOCAL_BOARD,
     )
     if adult.status != "INELIGIBLE":
@@ -202,13 +209,12 @@ def evaluate_eligibility(profile: ApplicantProfile) -> EligibilityReport:
         "Paediatrician or CMO-authorized practitioner certification of the child's qualifying disability."
     ]
     minor_context = [
-        "The fixed minor grant rate is TT$1,500 monthly; submit the application "
-        "and qualifying medical report to a Local Board Office.",
+        "Submit the application and qualifying medical report to a Local Board Office.",
         "The profile cannot establish permanent residence, an eligible parent/guardian "
         "aged 18+, or whether another similar child benefit exceeds TT$1,500; verify these before award.",
     ]
     minor = _decision(
-        "DAGM", "MSDFS Disability Assistance Grant (Minors)", 1500,
+        "DAGM", "MSDFS Disability Assistance Grant (Minors)", minor_rate,
         minor_blockers, minor_missing, minor_context, _LOCAL_BOARD,
     )
     if minor.status != "INELIGIBLE":

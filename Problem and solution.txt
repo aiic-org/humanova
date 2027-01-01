@@ -1,7 +1,15 @@
-Problem:
+Problem
 
-In Trinidad and Tobago, persons with disabilities and caregivers face severe administrative barriers when applying for MSDFS social assistance grants (Adult/Minor Disability Assistance, Public Assistance) and TATT’s TT$900 assistive mobile device subsidy. Applicants must navigate fragmented, paper-heavy processes, schedule in-person Local Board visits without accessible rural transit options, and endure up to 90-day processing delays. Older application forms can make current requirements hard to identify. For the adult Disability Assistance Grant, the Ministry’s guidance says applicants must be 18 or older and have lived in T&T for the 3 years immediately before applying. This administrative breakdown causes high application drop-off rates, wastes scarce personal funds on unnecessary trips, and delays vital financial and technological support for vulnerable citizens.
+Should a 25-year-old in Princes Town wait until 40 to apply for disability assistance? In Trinidad and Tobago, the Ministry’s adult grant webpage sets the minimum age at 18 and requires three years of residence. The linked form says age 40 and twenty years of residence. Conflicting instructions can stop someone from applying. An unreadable medical report can mean paying for a second trip to the Local Board.
 
-Solution:
+Solution
 
-We are building a plain-language, voice-guided web assistant that helps persons with disabilities and their caregivers easily navigate and apply for MSDFS social grants and TATT's TT$900 assistive device subsidy directly from home. The tool walks users through simple step-by-step questions out loud or on screen to instantly check eligibility against current Ministry and TATT guidance and lets them snap photos of their paperwork to catch missing signatures or blurred pages before taking an unnecessary trip to a local board office. It then packages everything into a clear, organized pre-assessment summary for social welfare officers to review and sign off on, cutting processing delays down from months to days while ensuring human oversight every step of the way.
+Humanova shows why this applicant can start today. At 25, with four years of residence, they meet the age and residence rules in the Ministry’s guidance.
+
+People with disabilities and caregivers complete a five-step check by voice or keyboard. They can check the official sources and print a personal plan listing what to bring and who to contact.
+
+The plan covers adult and child Disability Assistance, Public Assistance and the phone subsidy from the Telecommunications Authority of Trinidad and Tobago (TATT). It shows Disability Assistance recipients how to use proof of their grant to apply for up to TT$900 towards a phone without a second medical report.
+
+Before travelling, applicants can check a document photo for blur or missing printed fields. They can share a warning with a reviewer without sending them the photo. The reviewer explains what to do next. The Local Board and TATT receive applications directly and make the final decisions.
+
+Six blind and visually impaired people in T&T used Humanova independently and asked if they could keep using it after the hackathon. See docs/solution-brief.md for policy sources and the pilot plan to track repeat visits.
