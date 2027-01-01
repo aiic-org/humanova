@@ -4,7 +4,7 @@
 
 Humanova helps people with disabilities and caregivers find grants and phone subsidies. In five steps, they get a personal plan that shows what to do first, what to bring and who to contact.
 
-[Try Humanova live](https://humanova-z8h7.onrender.com) · [Watch the captioned demo (2:45)](assets/humanova-captioned.mp4) · [Read the three-page brief](docs/solution-brief.pdf) · [Run locally](#run-locally)
+[Try Humanova live](https://humanova-z8h7.onrender.com) · [Watch the captioned YouTube demo (2:45)](https://youtu.be/diMDIoRcLII) · [Read the three-page brief](docs/solution-brief.pdf) · [Run locally](#run-locally)
 
 [AIIC Open-Source AI Hackathon 2026–2027 · Track 01 · INCLUDE-TT](https://aiicentre.com/hackathon/briefs/include-tt.html) · [Source code](https://github.com/aiic-org/humanova)
 
@@ -20,7 +20,7 @@ Six blind and visually impaired people from the Trinidad and Tobago Blind Welfar
 
 | Start here | What to look for |
 | --- | --- |
-| [Captioned demo · MP4, 2:45](assets/humanova-captioned.mp4) · [Transcript](docs/demo-script.md) · [English captions](docs/demo.en.srt) | The local video uses on-screen captions without audio. Follow one applicant from the conflicting form to a reviewer’s reply. |
+| [YouTube demo · 2:45](https://youtu.be/diMDIoRcLII) · [Offline MP4](assets/humanova-captioned.mp4) · [Transcript](docs/demo-script.md) · [English captions](docs/demo.en.srt) | Follow one applicant from the conflicting form to a reviewer’s reply. The offline MP4 has on-screen captions and no audio. |
 | [Project summary](docs/project-summary.md) · [Brief in plain text](docs/solution-brief.md) | See how a Local Board pilot would measure repeat visits for missing paperwork. |
 | [Community feedback](docs/community-feedback.md) · [Screen-reader walkthrough](docs/screen-reader-walkthrough.md) | Read what local users valued and follow a keyboard user through a case. |
 | [Technical note](docs/technical-note.md) · [Responsible AI and inclusion](docs/responsible-ai.md) | Trace a result to its rules and sources, then see what the applicant shares with a reviewer. |
@@ -41,7 +41,7 @@ One check covers the adult and child Disability Assistance Grants, Public Assist
 | **Technical quality, feasibility and documentation** | The [release audit](docs/audit-report.md#verification-results) records **321 passing tests** and a complete applicant-to-reviewer workflow on a clean installation. [Tests across midnight in T&T](tests/test_api.py) show the new grant rates taking effect on 1 January 2027 while earlier cases keep their original amounts. |
 | **Open-source reuse** | An agency can [run Humanova locally](#run-locally) without a paid service or API key, adapt the [programme rules](src/engine/rules.py) under [Apache 2.0](LICENSE) and test changes with [ten fictional applicants and four sample documents](data/README.md). |
 | **Responsible AI, privacy and security** | A document warning leaves the grant result unchanged. Applicants can share it for [priority review](docs/audit-report.md#what-the-browser-demonstrated) without sharing the photo, name or extracted text. [Staff reviewers](docs/responsible-ai.md#human-review-and-accountability) sign in and must explain any change. |
-| **Accessibility and demonstration** | [Six blind and visually impaired people in T&T](docs/community-feedback.md) used Humanova independently. They valued voice input, high contrast and the personal plan. The [captioned 2:45 walkthrough](assets/humanova-captioned.mp4) follows one applicant from conflicting guidance to a reviewer’s reply. |
+| **Accessibility and demonstration** | [Six blind and visually impaired people in T&T](docs/community-feedback.md) used Humanova independently. They valued voice input, high contrast and the personal plan. The [captioned 2:45 walkthrough](https://youtu.be/diMDIoRcLII) follows one applicant from conflicting guidance to a reviewer’s reply. |
 
 ### How Humanova uses AI
 

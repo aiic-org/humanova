@@ -18,7 +18,7 @@ Six blind and visually impaired people in T&T used Humanova independently and as
 
 ## Demonstration
 
-**Humanova | Disability grants and assistive phones in Trinidad and Tobago | AIIC INCLUDE-TT**
+[Watch Humanova on YouTube · 2:45](https://youtu.be/diMDIoRcLII)
 
 Team Humanova follows a fictional applicant in Princes Town from a confusing grant form to a personal action plan. See how the document checker flags missing information and how a reviewer sends back a next step. All applicant details and documents in the walkthrough are synthetic.
 

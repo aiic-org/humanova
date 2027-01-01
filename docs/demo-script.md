@@ -1,6 +1,6 @@
 # Humanova demo transcript
 
-[Captioned video · 2 minutes 45 seconds](../assets/humanova-captioned.mp4) · [Timed English captions](demo.en.srt) · [CC BY 4.0](LICENSE-DOCS)
+[YouTube demo · 2 minutes 45 seconds](https://youtu.be/diMDIoRcLII) · [Captioned offline MP4](../assets/humanova-captioned.mp4) · [Timed English captions](demo.en.srt) · [CC BY 4.0](LICENSE-DOCS)
 
 The applicant and [medical report](../examples/synthetic_docs/synthetic_medical_cert_missing_sig.png) are fictional. The minimum ages come from the Ministry’s [adult grant guidance](https://www.social.gov.tt/disability-assistance-grant-adults/) and [application form, page 2](https://www.social.gov.tt/wp-content/uploads/2020/10/Disability-Assistance-Grant-Application-Form-Adults-v2.pdf#page=2). The final question paraphrases [participant feedback](responsible-ai.md#inclusion-and-accessibility).
 

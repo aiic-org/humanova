@@ -78,6 +78,6 @@ A clean export of the Git index passed all 250 Python and 71 JavaScript tests wi
 
 The [INCLUDE-TT brief](https://aiicentre.com/hackathon/briefs/include-tt.html) and [participant guide](https://aiicentre.com/hackathon/guides/participant-guidance.html) require an accessible YouTube demonstration of at most three minutes and a platform submission by **1 January 2027 at 18:00 AST**.
 
-1. Check the final video and caption timing. Use the [project summary](project-summary.md#demonstration) for the title and description, including the [assigned repository](https://github.com/aiic-org/humanova) link. Confirm the video plays signed out.
-2. Link the YouTube video in the [README](../README.md) and push the reviewed files to the assigned repository. Check the three-page PDF and the other links as an authorised reviewer.
+1. The [YouTube demo](https://youtu.be/diMDIoRcLII) runs 2:45. YouTube reported playable status and an English caption track for a signed-out request.
+2. The [README](../README.md) links to the demo. Include the [assigned repository](https://github.com/aiic-org/humanova) in the video description and check the submission links as an authorised reviewer.
 3. Submit the project details, repository and YouTube URL through the [AIIC platform](https://aiicentre.com/hackathon_pwa/) before the freeze.
